@@ -26,6 +26,11 @@ de origem e desenho de idempotência + retry. Atenção: o Google agora é a
 **Data Manager API** (`events.ingest`), não a Google Ads API, que está bloqueada
 para novos usuários de import offline desde 15/06/2026.
 
+## Regras e plano
+`docs/regras-do-jogo.md`: leilão, evento, match, deduplicação, hash, 7 dias, LGPD
+e webhook. Leia antes de mexer em webhook ou na CAPI.
+`docs/plano-endpoint-hotmart.md`: tarefas T0–T7 do endpoint, com critério de aceite.
+
 ## Próximo passo
 Endpoint do webhook da Hotmart: conferir o `X-HOTMART-HOTTOK` (401 se errado),
 normalizar e fazer hash de e-mail/telefone, gravar com o upsert e responder 200
