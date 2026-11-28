@@ -42,11 +42,10 @@ e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/backlog.md`: ideias decididas para depois do MVP (B1: reprocessar com JSON cifrado por 7 dias).
 
 ## Próximo passo
-O plano do endpoint (`docs/plano-endpoint-hotmart.md`) está **concluído**.
-Próximo: planejar o **job da CAPI** — `@Scheduled` que lê os `PENDING`
-(`FOR UPDATE SKIP LOCKED`), monta o evento com `payload.user_data` e
-`payload.custom_data`, envia para a Meta (`test_event_code` primeiro), marca
-`SENT`/`FAILED`, faz retry com backoff e `EXPIRED` antes dos 7 dias.
+Plano do job da CAPI em `docs/plano-job-capi.md` (J0–J7, decisões E1–E8).
+Começar pelo **J0**: teste manual no Test Events da Meta. Ele fecha a E1
+(`action_source` sem user agent) e depende de pixel + token + código de teste.
+Atenção à **E2**: se o cliente já usa a CAPI nativa da Hotmart, a venda conta 2 vezes.
 
 Porta: fica na 5432 (padrão), por decisão. Ela é a mesma do Postgres do
 jaja-news-ia, então os dois não sobem juntos: pare um antes de subir o outro
