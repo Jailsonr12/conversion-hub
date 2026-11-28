@@ -134,12 +134,23 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 - **O quê:** app rodando + webhook da fixture com `curl` + job enviando ao **Test Events** real.
 - **Aceite:** o evento aparece no Test Events; a linha fica `SENT`.
 
+### J8 · Canário diário
+- **Ideia (28/11/2026):** provar todo dia que a Meta ainda aceita o **nosso** formato, antes que uma venda real falhe.
+- **Arquivos:** `meta/MetaCanaryJob.java`, teste com Meta falsa
+- **O quê:** uma vez por dia, monta uma venda **fictícia** (dados inventados, com hash) e envia pelo **mesmo** `MetaEventMapper` e `MetaClient` das vendas reais, sempre com `test_event_code`: vai só para o Test Events, nunca para campanha. Não grava na `inbound_event`.
+- **Por que no app e não no CI:** prova o servidor de produção (mesmas credenciais, mesma versão do código), não só o repositório.
+- **Aceite:**
+  - Meta aceita → log `INFO` com `events_received = 1`;
+  - Meta recusa → log `ERROR` "a Meta recusou o canário" + `/actuator/health` `DOWN` até o próximo canário passar;
+  - sem `META_TEST_EVENT_CODE` configurado, o canário não roda e avisa uma vez na subida (nunca manda venda fictícia para o pixel real).
+
 ## Pronto quando
 - [ ] `./mvnw test` passa com J1 a J6;
 - [ ] PIT inclui `MetaEventMapper` e a classificação de erro do `MetaClient`;
 - [ ] J7 feito com o Test Events real;
 - [ ] E1 e E2 fechadas e registradas.
 - [ ] Runbook de reenvio testado (J6.5).
+- [ ] Canário rodando contra o Test Events real (J8).
 
 ## Fontes
 - [Meta: parâmetros de evento de servidor](https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/server-event)
