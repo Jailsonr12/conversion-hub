@@ -1,0 +1,170 @@
+{
+  "data": {
+    "product": {
+      "support_email": "suporte@example.com",
+      "has_co_production": false,
+      "name": "Produto test postback2",
+      "warranty_date": "2017-12-27T00:00:00Z",
+      "is_physical_product": false,
+      "external_id": "sandbox-product-external-id",
+      "id": 0,
+      "sku": "HTM_SANDBOX",
+      "ucode": "fb056612-bcc6-4217-9e6d-2a5d1110ac2f",
+      "product_format_id": 1,
+      "content": {
+        "has_physical_products": true,
+        "products": [
+          {
+            "name": "How to Make Clear Ice",
+            "is_physical_product": false,
+            "id": 4774438,
+            "ucode": "559fef42-3406-4d82-b775-d09bd33936b1"
+          },
+          {
+            "name": "Organizador de Poeira",
+            "is_physical_product": true,
+            "id": 4999597,
+            "ucode": "099e7644-b7d1-43d6-82a9-ec6be0118a4b"
+          }
+        ]
+      }
+    },
+    "shipping": {
+      "carrier": {
+        "service": "SEDEX",
+        "name": "CORREIOS"
+      },
+      "cost": {
+        "currency_value": "BRL",
+        "value": "25.50"
+      },
+      "estimated_delivery_days": 7,
+      "fulfillment": {
+        "service": "MANUAL"
+      }
+    },
+    "commissions": [
+      {
+        "currency_value": "BRL",
+        "source": "MARKETPLACE",
+        "value": 149.5
+      },
+      {
+        "currency_value": "BRL",
+        "source": "PRODUCER",
+        "value": 1350.5
+      }
+    ],
+    "purchase": {
+      "original_offer_price": {
+        "currency_value": "BRL",
+        "value": 1500
+      },
+      "checkout_country": {
+        "iso": "BR",
+        "name": "Brasil"
+      },
+      "sckPaymentLink": "sckPaymentLinkTest",
+      "order_bump": {
+        "parent_purchase_transaction": "HP02316330308193",
+        "is_order_bump": true
+      },
+      "variants": {
+        "price": {
+          "currency_value": "BRL",
+          "value": "25.50"
+        },
+        "attributes": [
+          {
+            "name": "Tamanho",
+            "value": "Médio"
+          },
+          {
+            "name": "Cor",
+            "value": "Azul"
+          }
+        ],
+        "external_id": "sandbox-variant-external-id",
+        "sku": "HTM_SANDBOX-01"
+      },
+      "approved_date": 1511783346000,
+      "offer": {
+        "metadata": {
+          "variant": "premium",
+          "campaign": "summer_sale_2026",
+          "source": "landing_page"
+        },
+        "code": "test",
+        "coupon_code": "SHHUHA"
+      },
+      "is_funnel": false,
+      "event_tickets": {
+        "amount": 1795885364015
+      },
+      "order_date": 1511783344000,
+      "price": {
+        "currency_value": "BRL",
+        "value": 1500
+      },
+      "payment": {
+        "installments_number": 12,
+        "type": "CREDIT_CARD"
+      },
+      "full_price": {
+        "currency_value": "BRL",
+        "value": 1500
+      },
+      "business_model": "I",
+      "transaction": "HP16015479281022",
+      "status": "APPROVED"
+    },
+    "affiliates": [
+      {
+        "affiliate_code": "Q58388177J",
+        "name": "Afiliado Teste"
+      }
+    ],
+    "producer": {
+      "legal_nature": "Pessoa Física",
+      "document": "00000000000000",
+      "name": "Produtor Teste"
+    },
+    "subscription": {
+      "subscriber": {
+        "code": "I9OT62C3"
+      },
+      "plan": {
+        "name": "plano de teste",
+        "id": 123
+      },
+      "status": "ACTIVE"
+    },
+    "buyer": {
+      "checkout_phone_code": "51",
+      "address": {
+        "zipcode": "90000000",
+        "country": "Brasil",
+        "number": "100",
+        "address": "Rua Teste",
+        "city": "Porto Alegre",
+        "state": "RS",
+        "neighborhood": "Centro",
+        "complement": "",
+        "country_iso": "BR"
+      },
+      "document": "00000000000",
+      "name": "Comprador Teste",
+      "last_name": "Teste",
+      "checkout_phone": "999998888",
+      "ucode": "00000000-0000-0000-0000-000000000000",
+      "first_name": "Comprador",
+      "email": "comprador.teste@example.com",
+      "document_type": "CPF"
+    }
+  },
+  "id": "9a2e7bc0-f7d9-48ad-8714-61fa79db4b5d",
+  "creation_date": 1795885364019,
+  "event": "PURCHASE_APPROVED",
+  "version": "2.0.0",
+  "hottok": "HOTTOK_DE_TESTE"
+}

@@ -1,0 +1,17 @@
+{
+  "data": {
+    "product": {
+      "name": "Produto test postback2",
+      "id": 0
+    },
+    "user": {
+      "name": "Comprador Teste",
+      "email": "comprador.teste@example.com"
+    }
+  },
+  "id": "7c1763f9-85f3-408b-b7b9-da5c7089bd43",
+  "creationDate": 1795885363806,
+  "event": "CLUB_FIRST_ACCESS",
+  "version": "2.0.0",
+  "hottok": "HOTTOK_DE_TESTE"
+}

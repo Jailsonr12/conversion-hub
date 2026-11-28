@@ -15,7 +15,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Testa a V1 num Postgres de verdade (Testcontainers): a tabela existe,
+ * Testa as migrações num Postgres de verdade (Testcontainers): a tabela existe,
  * os padrões estão certos e a idempotência da opção B funciona.
  */
 @Import(TestcontainersConfiguration.class)
@@ -47,12 +47,22 @@ class InboundEventMigrationTest {
 	}
 
 	@Test
-	void flywayAplicouAV1() {
+	void flywayAplicouTodasAsMigracoes() {
 		String version = jdbc.queryForObject(
 				"SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank DESC LIMIT 1",
 				String.class);
 
-		assertThat(version).isEqualTo("1");
+		assertThat(version).isEqualTo("2");
+	}
+
+	@Test
+	void statusSkippedEAceito() {
+		upsert("HOTMART", "HP123:PURCHASE_REFUNDED", "Refund");
+
+		jdbc.update("UPDATE inbound_event SET status = 'SKIPPED'");
+
+		assertThat(jdbc.queryForObject("SELECT status FROM inbound_event", String.class))
+				.isEqualTo("SKIPPED");
 	}
 
 	@Test

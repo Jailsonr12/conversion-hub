@@ -12,7 +12,8 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - `V1__create_inbound_event.sql`: tabela única `inbound_event`. Idempotência por
   `UNIQUE (source, source_event_key)`; a cópia soma em `received_count` via
   `ON CONFLICT DO UPDATE` (opção B). Estado do retry na própria linha.
-- `InboundEventMigrationTest`: 7 cenários da V1 num Postgres real.
+- `V2__add_skipped_status.sql`: status `SKIPPED` (gravado, não vai para a Meta).
+- `InboundEventMigrationTest`: 8 cenários das migrações num Postgres real.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
@@ -26,11 +27,16 @@ de origem e desenho de idempotência + retry. Atenção: o Google agora é a
 **Data Manager API** (`events.ingest`), não a Google Ads API, que está bloqueada
 para novos usuários de import offline desde 15/06/2026.
 
+## Regras e plano
+`docs/regras-do-jogo.md`: leilão, evento, match, deduplicação, hash, 7 dias, LGPD
+e webhook. Leia antes de mexer em webhook ou na CAPI.
+`docs/plano-endpoint-hotmart.md`: tarefas T0–T7 do endpoint, com critério de aceite.
+
 ## Próximo passo
+Seguir `docs/plano-endpoint-hotmart.md` a partir do **T1** (T0 e T0.5 feitos).
 Endpoint do webhook da Hotmart: conferir o `X-HOTMART-HOTTOK` (401 se errado),
 normalizar e fazer hash de e-mail/telefone, gravar com o upsert e responder 200
 na hora. O envio para a CAPI fica com um job `@Scheduled`, separado.
-Antes: capturar um webhook real da Hotmart para confirmar o `source_event_key`.
 
 Porta: fica na 5432 (padrão), por decisão. Ela é a mesma do Postgres do
 jaja-news-ia, então os dois não sobem juntos: pare um antes de subir o outro

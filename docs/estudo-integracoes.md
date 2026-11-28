@@ -113,7 +113,11 @@ diferentes**. Por isso o desenho fica assim:
 ### 4.1 Hotmart (Webhook 2.0)
 - **Autenticidade:** header `X-HOTMART-HOTTOK`, comparado com o hottok da conta. Usar comparação em tempo constante **[confirmado]**.
 - **Estrutura:** envelope com `event` (ex.: `PURCHASE_APPROVED`), `creation_date` (epoch **em ms**) e `data`, que contém `buyer`, `product` e `purchase` **[confirmado parcialmente]**.
-  - Um `id` único de entrega no envelope é **[a confirmar]**: capturar um webhook de teste.
+  - Envelope **[confirmado em 28/11/2026, webhook de teste real]**: `id` (UUID), `event`, `version` (`2.0.0`), `creation_date` (ms), `data` e **`hottok` também no corpo**, além do header `X-Hotmart-Hottok`.
+  - Datas da compra em ms: `data.purchase.order_date` e `data.purchase.approved_date`.
+  - Telefone em duas partes: `data.buyer.checkout_phone_code` (DDD) e `data.buyer.checkout_phone`.
+  - Eventos sem compra (`CLUB_*`, `SUBSCRIPTION_CANCELLATION`, `SWITCH_PLAN`...) **não têm** `data.purchase.transaction`.
+  - Fixtures com dados falsos em `src/test/resources/fixtures/hotmart/`.
 - **Id de negócio:** `data.purchase.transaction` (ex.: `HP17715690036014`) **[confirmado]**.
 - **Tracking:** `src` (UTM da página de vendas) e `sck` (UTM do checkout) **[confirmado]**. Combinar com o gestor para mandar `fbclid`/`gclid` via `sck`/`src` quando possível.
 - **Eventos relevantes:** compra aprovada/completa, reembolso, chargeback, cancelamento, boleto impresso, abandono de carrinho.
