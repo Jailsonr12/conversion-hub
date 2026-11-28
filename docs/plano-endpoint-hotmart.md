@@ -123,7 +123,7 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
   ```
   Reembolsos por produto: `payload->'source'->'product'->>'id'`.
 
-### T6 · O endpoint
+### T6 · O endpoint ✅ (28/11/2026)
 - **Arquivos:** `web/WebhookController.java`, teste `WebhookControllerTest` (MockMvc + Testcontainers)
 - **O quê:** `POST /webhooks/{source}`. Acha o adaptador, chama `authenticate`, depois `toEvent`, faz o hash e grava. O controller não conhece nenhuma plataforma. `[SEGURANÇA]`
 - **Aceite:**
@@ -138,6 +138,9 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
 | hottok certo + `PURCHASE_XYZ` (desconhecido) | 200 | 1 linha `SKIPPED` |
 | JSON quebrado | 400 | 0 linhas |
 | `POST /webhooks/nao-existe` | 404 | 0 linhas |
+| corpo vazio | 400 | 0 linhas |
+
+- **Feito:** os 9 casos em `WebhookControllerTest` (MockMvc + Postgres real). Teste manual com `curl` e o app de verdade: 200, 200 (contador 2), 200 `SKIPPED`, 401.
 
 ### T7 · Log sem dado pessoal
 - **Arquivos:** os do T6; teste com `OutputCaptureExtension`
