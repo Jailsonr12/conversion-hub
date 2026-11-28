@@ -40,7 +40,9 @@ class UserDataHasherTest {
 			"'(51) 99999-8888', 5551999998888",
 			"'51999998888',     5551999998888",
 			"'+55 51 99999-8888', 5551999998888",
-			"'(51) 3333-4444',  555133334444"
+			"'(51) 3333-4444',  555133334444",
+			// Achado do PIT: telefone fixo já com DDI (12 dígitos) não era testado.
+			"'+55 (51) 3333-4444', 555133334444"
 	})
 	void telefoneSaiSoComDigitosEComDdi(String input, String expected) {
 		assertThat(UserDataHasher.normalizePhone(input)).isEqualTo(expected);

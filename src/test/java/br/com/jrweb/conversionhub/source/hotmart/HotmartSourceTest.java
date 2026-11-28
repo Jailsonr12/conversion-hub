@@ -82,6 +82,10 @@ class HotmartSourceTest {
 		assertThat(event.userData().email()).isEqualTo(FAKE_EMAIL);
 		assertThat(event.userData().phone()).isEqualTo("51" + FAKE_PHONE);
 		assertThat(event.userData().city()).isEqualTo("Porto Alegre");
+		// Achados do PIT: sem estas linhas, trocar state/zip/country por null passava.
+		assertThat(event.userData().state()).isEqualTo("RS");
+		assertThat(event.userData().zip()).isEqualTo("90000000");
+		assertThat(event.userData().country()).isEqualTo("BR");
 	}
 
 	@Test
@@ -92,6 +96,7 @@ class HotmartSourceTest {
 
 		assertThat(payload)
 				.contains(TRANSACTION)
+				.contains("\"price\":{\"value\":1500,\"currency\":\"BRL\"}")
 				.doesNotContain(FAKE_EMAIL)
 				.doesNotContain(FAKE_PHONE)
 				.doesNotContain("Comprador")
@@ -115,6 +120,8 @@ class HotmartSourceTest {
 		assertThat(event.sendToMeta()).isFalse();
 		assertThat(event.eventName()).isEqualTo("PURCHASE_REFUNDED");
 		assertThat(event.sourceEventKey()).endsWith(":PURCHASE_REFUNDED");
+		// Achado do PIT: o externalEventId do evento SKIPPED não era conferido.
+		assertThat(event.externalEventId()).isEqualTo("hotmart:" + TRANSACTION + ":PURCHASE_REFUNDED");
 	}
 
 	@Test
@@ -153,6 +160,23 @@ class HotmartSourceTest {
 		byte[] body = "{\"id\": \"abc\"}".getBytes(StandardCharsets.UTF_8);
 
 		assertThatThrownBy(() -> source.toEvent(body)).isInstanceOf(InvalidPayloadException.class);
+	}
+
+	@Test
+	void compradorSemTelefoneFicaComTelefoneNulo() throws IOException {
+		// Achado do PIT: devolver "" no lugar de null passava.
+		byte[] body = replace(fixture("purchase-approved.json"), "\"" + FAKE_PHONE + "\"", "\"\"");
+
+		assertThat(source.toEvent(body).userData().phone()).isNull();
+	}
+
+	@Test
+	void telefoneSemDddVaiSoComONumero() throws IOException {
+		// Achado do PIT: o caminho "sem DDD" nunca era exercitado.
+		byte[] body = replace(fixture("purchase-approved.json"), "\"checkout_phone_code\": \"51\"",
+				"\"checkout_phone_code\": \"\"");
+
+		assertThat(source.toEvent(body).userData().phone()).isEqualTo(FAKE_PHONE);
 	}
 
 	// ---------- D7: aviso de campo sumido ----------
