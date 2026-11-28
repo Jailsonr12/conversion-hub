@@ -142,12 +142,13 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
 
 - **Feito:** os 9 casos em `WebhookControllerTest` (MockMvc + Postgres real). Teste manual com `curl` e o app de verdade: 200, 200 (contador 2), 200 `SKIPPED`, 401.
 
-### T7 · Log sem dado pessoal
+### T7 · Log sem dado pessoal ✅ (28/11/2026)
 - **Arquivos:** os do T6; teste com `OutputCaptureExtension`
 - **O quê:** logar só `source`, `source_event_key` e o resultado. `[SEGURANÇA]`
 - **Aceite:** depois do fluxo do T6, o log capturado não contém o e-mail, o telefone nem o hottok da fixture.
+- **Feito:** `LogPrivacyTest` passa por todos os caminhos (200, cópia, `SKIPPED`, 401, 400, 404, aviso D7) e confere o log inteiro, inclusive o do Spring, contra 11 valores proibidos. **Prova ao contrário:** um log plantado com o e-mail fez o teste falhar.
 
-## Pronto quando
-- `./mvnw test` passa com T2 a T7;
-- os 6 casos da tabela do T6 batem;
-- `CLAUDE.md` atualizado com o próximo passo (o job da CAPI).
+## Pronto quando ✅ (28/11/2026)
+- [x] `./mvnw test` passa com T2 a T7 (69 testes);
+- [x] os casos da tabela do T6 batem (9 automáticos + teste manual com `curl`);
+- [x] `CLAUDE.md` atualizado com o próximo passo (o job da CAPI).
