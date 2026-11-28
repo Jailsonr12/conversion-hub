@@ -32,7 +32,9 @@ normalizar e fazer hash de e-mail/telefone, gravar com o upsert e responder 200
 na hora. O envio para a CAPI fica com um job `@Scheduled`, separado.
 Antes: capturar um webhook real da Hotmart para confirmar o `source_event_key`.
 
-Aberto: a porta 5432 conflita com o Postgres do jaja-news-ia. Sugestão: 5434.
+Porta: fica na 5432 (padrão), por decisão. Ela é a mesma do Postgres do
+jaja-news-ia, então os dois não sobem juntos: pare um antes de subir o outro
+(`docker stop jaja-news-ia-postgres-1` / `docker compose down`).
 
 ## Rodar
 - `docker compose up -d` (Postgres local)
