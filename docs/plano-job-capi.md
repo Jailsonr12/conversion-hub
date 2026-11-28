@@ -60,6 +60,8 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 ### J0 · Teste manual no Test Events
 - **Precisa de:** conta no Meta Business, um **pixel** (pode ser de teste), um **token** de acesso da CAPI e o **código de teste** do Test Events. `[SEGURANÇA]`
 - **O quê:** mandar à mão, com `curl`, o evento montado a partir da fixture.
+- **Bloqueio (28/11/2026):** a conta pessoal do Facebook do dev está com restrição de publicidade desde 2021, sem contestação possível. Ela não gera token. Conjunto de dados `conversion-hub teste` e código de teste já existem, mas **o token precisa vir de um parceiro com conta limpa** (gestor de tráfego ou produtor, possível cliente piloto). Até lá: J1–J6 com Meta falsa; E1 fica com escolha provisória.
+- **Efeito no negócio:** o token sempre é do cliente, então o serviço funciona. Mas o dev provavelmente não pode ser adicionado como parceiro no portfólio do cliente: diagnóstico via prints do cliente.
 - **Aceite:**
   - o evento aparece no Test Events;
   - fica registrado no `estudo-integracoes.md` qual `action_source` foi aceito sem user agent (fecha E1);
