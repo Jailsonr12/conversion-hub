@@ -15,6 +15,7 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - `V2__add_skipped_status.sql`: status `SKIPPED` (gravado, não vai para a Meta).
 - `InboundEventMigrationTest`: 8 cenários das migrações num Postgres real.
 - `HotmartProperties` (T1): hottok de `HOTMART_HOTTOK`; sem ela a aplicação não sobe. Nos testes vale `HOTTOK_DE_TESTE` (`src/test/resources/config/`). `/actuator/env` não exposto.
+- `HotmartWebhook` (T2): records do webhook 2.0 (Jackson 3), só com os campos usados; ignora campo desconhecido; dados pessoais com `toString` mascarado.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
@@ -32,9 +33,10 @@ para novos usuários de import offline desde 15/06/2026.
 `docs/regras-do-jogo.md`: leilão, evento, match, deduplicação, hash, 7 dias, LGPD
 e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/plano-endpoint-hotmart.md`: tarefas T0–T7 do endpoint, com critério de aceite.
+`docs/backlog.md`: ideias decididas para depois do MVP (B1: reprocessar com JSON cifrado por 7 dias).
 
 ## Próximo passo
-Seguir `docs/plano-endpoint-hotmart.md` a partir do **T2** (T0, T0.5 e T1 feitos).
+Seguir `docs/plano-endpoint-hotmart.md` a partir do **T3** (T0 a T2 feitos).
 Endpoint do webhook da Hotmart: conferir o `X-HOTMART-HOTTOK` (401 se errado),
 normalizar e fazer hash de e-mail/telefone, gravar com o upsert e responder 200
 na hora. O envio para a CAPI fica com um job `@Scheduled`, separado.

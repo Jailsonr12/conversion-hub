@@ -50,6 +50,7 @@ web/
 | D3 | `event_time` | `data.purchase.approved_date` se vier; senão `creation_date`. Ambos em **ms** → converter para segundos. Confirmado no T0. |
 | D4 | Payload gravado | Sem e-mail/telefone/nome abertos: trocados pelos hashes. **Sem o campo `hottok`**, que a Hotmart também manda no corpo. Substitui o "payload bruto" do `estudo-integracoes.md` 3.3. |
 | D6 | `source_event_key` | Com compra: `{transaction}:{event}`, igual em qualquer reenvio. Sem compra (`CLUB_*`, assinatura): o `id` do envelope. |
+| D7 | Campo esperado que sumiu (Hotmart renomeou) | **MVP:** só aviso, no T4. **Depois:** guardar o JSON cifrado por 7 dias para reprocessar — `backlog.md` B1. |
 | D5 | Mapa de eventos no MVP | Só `PURCHASE_APPROVED` → `Purchase` (`PENDING`). Todo o resto autenticado é gravado como `SKIPPED`: reembolso e chargeback servem para medir a taxa de reembolso por produto. |
 
 ## Tarefas
@@ -82,10 +83,11 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
   - o valor não aparece em log nem no `/actuator/env`.
 - **Achado:** `${HOTMART_HOTTOK}` sem padrão faz o Spring usar o **texto literal** como valor, e a aplicação subiria. Por isso é `${HOTMART_HOTTOK:}` + `@NotBlank`. Há um teste que documenta isso.
 
-### T2 · Ler o JSON da Hotmart
+### T2 · Ler o JSON da Hotmart ✅ (28/11/2026)
 - **Arquivos:** `source/hotmart/HotmartWebhook.java` (records), teste `HotmartWebhookTest`
 - **O quê:** records com só os campos usados (`event`, `creation_date`, `data.buyer`, `data.purchase`). Campo desconhecido é ignorado.
 - **Aceite:** a fixture do T0 vira objeto com `event = PURCHASE_APPROVED` e `transaction` preenchido; um campo extra no JSON não quebra.
+- **Extra:** `Buyer` e `Address` têm `toString` mascarado, e o `hottok` do corpo não é mapeado.
 
 ### T3 · Normalizar e fazer hash
 - **Arquivos:** `meta/UserDataHasher.java`, teste `UserDataHasherTest`
@@ -105,6 +107,7 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
   - a fixture gera as chaves acima e `event_time` em segundos;
   - o `payload` gerado não contém o e-mail nem o telefone da fixture (busca por texto);
   - evento que não vai para a Meta → evento com `sendToMeta = false` (vira `SKIPPED`).
+  - `PURCHASE_APPROVED` **sem e-mail e sem telefone** → log `WARN` com o `id` do evento e sem dado pessoal (D7). Teste com `OutputCaptureExtension`.
 
 ### T5 · Gravar com o upsert
 - **Arquivos:** `event/InboundEventRepository.java`, teste `InboundEventRepositoryTest` (Testcontainers)
