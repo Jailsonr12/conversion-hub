@@ -40,7 +40,7 @@ flowchart TD
 
 | # | Decisão | Estado |
 |---|---|---|
-| E1 | `action_source` | **Aberta.** Testar no J0: `website` sem user agent é aceito? Se não, `system_generated` ou `other`. A escolha é uma declaração à Meta: precisa ser verdadeira. |
+| E1 | `action_source` | **Provisória: `website`** (a compra acontece no checkout, uma página; decidido no J2). Testar no J0: `website` sem user agent é aceito? Se não, `system_generated` ou `other`. A escolha é uma declaração à Meta: precisa ser verdadeira. |
 | E2 | Integração nativa da Hotmart | **Aberta.** Regra provisória: não ligar o envio para um cliente que já usa a CAPI nativa da Hotmart, até saber se dá para usar o mesmo `event_id`. |
 | E3 | Prazo | Marcar `EXPIRED` quando `event_time` passar de **6 dias**: 1 dia de margem antes do limite de 7. |
 | E4 | Retry | Até **5 tentativas**: 1 min, 5 min, 30 min, 2 h, 12 h (~15 h no total). Na 5ª falha → `FAILED`. |
@@ -72,7 +72,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 - **O quê:** `META_PIXEL_ID`, `META_ACCESS_TOKEN` (segredo), `META_API_VERSION` (padrão `v26.0`), `META_TEST_EVENT_CODE` (opcional). Mesmo padrão do T1: `${VAR:}` + `@NotBlank`, `toString` mascarado. `[SEGURANÇA]`
 - **Aceite:** sem pixel ou token, a aplicação não sobe e diz qual variável falta; o token não aparece em log.
 
-### J2 · Montar o evento da CAPI
+### J2 · Montar o evento da CAPI ✅
 - **Arquivos:** `meta/MetaEventMapper.java`, teste `MetaEventMapperTest`
 - **O quê:** linha da `inbound_event` → JSON da CAPI: `event_name`, `event_time` (segundos), `event_id` (`external_event_id`), `action_source` (E1), `user_data` (do payload, já com hash), `custom_data`. Lógica pura: entra no PIT.
 - **Aceite:**
