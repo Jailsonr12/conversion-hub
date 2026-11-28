@@ -130,11 +130,13 @@
 						<param>br.com.jrweb.conversionhub.meta.UserDataHasher</param>
 						<param>br.com.jrweb.conversionhub.source.hotmart.HotmartSource</param>
 						<param>br.com.jrweb.conversionhub.source.hotmart.HotmartWebhook*</param>
+						<param>br.com.jrweb.conversionhub.meta.MetaEventMapper</param>
 					</targetClasses>
 					<targetTests>
 						<param>br.com.jrweb.conversionhub.meta.UserDataHasherTest</param>
 						<param>br.com.jrweb.conversionhub.source.hotmart.HotmartSourceTest</param>
 						<param>br.com.jrweb.conversionhub.source.hotmart.HotmartWebhookTest</param>
+						<param>br.com.jrweb.conversionhub.meta.MetaEventMapperTest</param>
 					</targetTests>
 					<outputFormats>
 						<param>HTML</param>

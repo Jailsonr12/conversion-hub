@@ -40,7 +40,7 @@ flowchart TD
 
 | # | Decisão | Estado |
 |---|---|---|
-| E1 | `action_source` | **Aberta.** Testar no J0: `website` sem user agent é aceito? Se não, `system_generated` ou `other`. A escolha é uma declaração à Meta: precisa ser verdadeira. |
+| E1 | `action_source` | **Fechada: `website`.** O J0 (28/11/2026) mostrou que a Meta aceita sem user agent (resultado em `estudo-integracoes.md`). Antes do J0: `website` sem user agent é aceito? Se não, `system_generated` ou `other`. A escolha é uma declaração à Meta: precisa ser verdadeira. |
 | E2 | Integração nativa da Hotmart | **Aberta.** Regra provisória: não ligar o envio para um cliente que já usa a CAPI nativa da Hotmart, até saber se dá para usar o mesmo `event_id`. |
 | E3 | Prazo | Marcar `EXPIRED` quando `event_time` passar de **6 dias**: 1 dia de margem antes do limite de 7. |
 | E4 | Retry | Até **5 tentativas**: 1 min, 5 min, 30 min, 2 h, 12 h (~15 h no total). Na 5ª falha → `FAILED`. |
@@ -57,11 +57,11 @@ flowchart TD
 Ordem por dependência: fato real → config → lógica pura → HTTP → banco → job.
 `[SEGURANÇA]` = toca credencial ou dado pessoal.
 
-### J0 · Teste manual no Test Events
+### J0 · Teste manual no Test Events ✅
 - **Precisa de:** conta no Meta Business, um **pixel** (pode ser de teste), um **token** de acesso da CAPI e o **código de teste** do Test Events. `[SEGURANÇA]`
 - **O quê:** mandar à mão, com `curl`, o evento montado a partir da fixture.
-- **Bloqueio (28/11/2026):** a conta pessoal do Facebook do dev está com restrição de publicidade desde 2021, sem contestação possível. Ela não gera token. Conjunto de dados `conversion-hub teste` e código de teste já existem, mas **o token precisa vir de um parceiro com conta limpa** (gestor de tráfego ou produtor, possível cliente piloto). Até lá: J1–J6 com Meta falsa; E1 fica com escolha provisória.
-- **Efeito no negócio:** o token sempre é do cliente, então o serviço funciona. Mas o dev provavelmente não pode ser adicionado como parceiro no portfólio do cliente: diagnóstico via prints do cliente.
+- **Feito (28/11/2026):** a conta Meta do dev é restrita, então o teste usou o portfólio de uma parceira, que gerou o token. Dataset de teste `1818879839377067`. Respostas de sucesso e erro registradas em `estudo-integracoes.md`.
+- **Efeito no negócio:** o token sempre é do cliente, então o serviço funciona. Mas o dev provavelmente não pode ser adicionado como parceiro no portfólio do cliente: diagnóstico via prints ou via o cliente.
 - **Aceite:**
   - o evento aparece no Test Events;
   - fica registrado no `estudo-integracoes.md` qual `action_source` foi aceito sem user agent (fecha E1);
@@ -72,7 +72,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 - **O quê:** `META_PIXEL_ID`, `META_ACCESS_TOKEN` (segredo), `META_API_VERSION` (padrão `v26.0`), `META_TEST_EVENT_CODE` (opcional). Mesmo padrão do T1: `${VAR:}` + `@NotBlank`, `toString` mascarado. `[SEGURANÇA]`
 - **Aceite:** sem pixel ou token, a aplicação não sobe e diz qual variável falta; o token não aparece em log.
 
-### J2 · Montar o evento da CAPI
+### J2 · Montar o evento da CAPI ✅
 - **Arquivos:** `meta/MetaEventMapper.java`, teste `MetaEventMapperTest`
 - **O quê:** linha da `inbound_event` → JSON da CAPI: `event_name`, `event_time` (segundos), `event_id` (`external_event_id`), `action_source` (E1), `user_data` (do payload, já com hash), `custom_data`. Lógica pura: entra no PIT.
 - **Aceite:**
@@ -88,10 +88,10 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 | Resposta da Meta | Resultado |
 |---|---|
 | 200 com `events_received` | `OK` |
-| 400 de parâmetro inválido | `EVENT_ERROR` |
+| 400 com `is_transient:false` (ex.: `code 100`, confirmado no J0) | `EVENT_ERROR` |
 | 500, 503, timeout | `TRANSIENT` |
 | 429 | `TRANSIENT` |
-| erro de token (formato confirmado no J0) | `CREDENTIAL` |
+| 401 com `code 190` (token inválido, confirmado no J0) | `CREDENTIAL` |
 
   - o token não aparece em log nem em mensagem de erro.
 
