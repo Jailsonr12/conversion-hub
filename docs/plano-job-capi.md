@@ -43,10 +43,11 @@ flowchart TD
 | E1 | `action_source` | **Fechada: `website`.** O J0 (28/11/2026) mostrou que a Meta aceita sem user agent (resultado em `estudo-integracoes.md`). Antes do J0: `website` sem user agent é aceito? Se não, `system_generated` ou `other`. A escolha é uma declaração à Meta: precisa ser verdadeira. |
 | E2 | Integração nativa da Hotmart | **Aberta.** Regra provisória: não ligar o envio para um cliente que já usa a CAPI nativa da Hotmart, até saber se dá para usar o mesmo `event_id`. |
 | E3 | Prazo | Marcar `EXPIRED` quando `event_time` passar de **6 dias**: 1 dia de margem antes do limite de 7. |
-| E4 | Retry | Até **5 tentativas**: 1 min, 5 min, 30 min, 2 h, 12 h (~15 h no total). Na 5ª falha → `FAILED`. |
+| E4 | Retry | **5 retentativas** depois do primeiro envio (6 envios no total), esperando 1 min, 5 min, 30 min, 2 h e 12 h (~15 h). Se a 5ª retentativa falhar → `FAILED`. (Ajustado no J5: "5 tentativas" com 5 esperas não fechava a conta.) |
 | E9 | **Significado do `FAILED`** | **"Precisa de investigação", não "perdido".** (Ideia de 28/11/2026.) Falhar ~15 h seguidas ou receber erro de evento indica mudança na Meta ou bug nosso. O evento fica parado, o alerta dispara, corrige-se a causa e **reenvia-se** dentro do prazo. |
 | E10 | Reenvio | Comando documentado (runbook) que volta `FAILED` → `PENDING` com `attempts = 0`, **só** para `event_time` dentro de 6 dias. Um `FAILED` que passa de 6 dias vira `EXPIRED` sozinho. |
 | E11 | Alerta no MVP | Log `ERROR` a cada `FAILED` (sem dado pessoal) + `/actuator/health` **`DOWN`** enquanto houver `FAILED` ou `PENDING` atrasado há mais de 1 h. Um monitor externo consulta o health. Notificação no celular: `backlog.md` B4. |
+| E12 | Lote com um evento ruim | A Meta recusa o **lote inteiro** se um evento for inválido. Lote recusado por erro de evento → reenvia **um por um**; só o ruim vira `FAILED`. (Decidido no J5.) |
 | E5 | Classes de erro | Erro do **evento** (4xx de validação) → `FAILED` sem retry. **Transitório** (5xx, timeout, 429) → retry. **Credencial** (token inválido/expirado) → não gasta tentativa: para o lote, mantém `PENDING`, log `ERROR`. |
 | E6 | Lote | Até **50 eventos** por requisição (a Meta aceita 1.000). Se um evento do lote passar de 7 dias, a Meta recusa o lote inteiro — o E3 impede isso. |
 | E7 | Concorrência | `FOR UPDATE SKIP LOCKED`: duas instâncias nunca pegam o mesmo evento. |
@@ -104,7 +105,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
   - `last_error` nunca guarda o token.
   - `requeueFailed()` volta para `PENDING` só os `FAILED` com `event_time` dentro de 6 dias; os mais velhos ficam.
 
-### J5 · O job
+### J5 · O job ✅
 - **Arquivos:** `meta/MetaDeliveryJob.java`, teste de ponta a ponta (Testcontainers + Meta falsa)
 - **O quê:** o fluxo do diagrama. `@Scheduled` desligável por propriedade (para os testes).
 - **Aceite:**
@@ -113,7 +114,8 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 |---|---|
 | Meta responde OK | `SENT`, `sent_at` preenchido |
 | Meta responde 500 | `PENDING`, `attempts = 1`, `next_attempt_at` ≈ +1 min |
-| 5ª falha transitória | `FAILED` + log `ERROR` |
+| Falha transitória depois da 5ª retentativa | `FAILED` + log `ERROR` |
+| Lote com 1 evento ruim e 2 bons | os 2 `SENT`, o ruim `FAILED` (E12) |
 | `FAILED` reenviado pelo runbook e Meta OK | `SENT` |
 | `FAILED` com `event_time` de 6 dias e 1 h | `EXPIRED` |
 | Meta responde erro de evento | `FAILED` na hora |
