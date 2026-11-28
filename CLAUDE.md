@@ -22,6 +22,8 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - `WebhookController` (T6): `POST /webhooks/{source}` → 404 / 401 / 400 / 200. Não conhece nenhuma plataforma; o log só tem identificadores.
 - `LogPrivacyTest` (T7): nenhum caminho do endpoint loga dado pessoal ou segredo.
 - **Mutation testing (PIT 1.30.2)** nas classes de lógica pura (`UserDataHasher`, `HotmartSource`, `HotmartWebhook`): 97% dos mutantes mortos. Os 3 restantes são falso alarme: `name()` é testado pelo `WebhookControllerTest` (fora do escopo do PIT) e trocar o `toString` mascarado por `""` também não vaza nada.
+- `MetaProperties` (J1): `META_PIXEL_ID` (só dígitos), `META_ACCESS_TOKEN` (segredo), `META_API_VERSION` (padrão `v26.0`), `META_TEST_EVENT_CODE` (opcional). Sem pixel ou token, não sobe. Nos testes: pixel `1234567890`, token `TOKEN_DE_TESTE`.
+- **Conta Meta do dev restrita desde 2021** (sem contestação): ele não gera token. J0/J7 ficam para o primeiro cliente; J1–J6 com Meta falsa.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
@@ -42,9 +44,8 @@ e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/backlog.md`: ideias decididas para depois do MVP (B1: reprocessar com JSON cifrado por 7 dias).
 
 ## Próximo passo
-Plano do job da CAPI em `docs/plano-job-capi.md` (J0–J7, decisões E1–E8).
-Começar pelo **J0**: teste manual no Test Events da Meta. Ele fecha a E1
-(`action_source` sem user agent) e depende de pixel + token + código de teste.
+Plano do job em `docs/plano-job-capi.md`. J1 feito. Próximo: **J2** (`MetaEventMapper`, lógica pura, entra no PIT).
+E1 (`action_source`) segue provisória até o J0 com o primeiro cliente.
 Atenção à **E2**: se o cliente já usa a CAPI nativa da Hotmart, a venda conta 2 vezes.
 
 Porta: fica na 5432 (padrão), por decisão. Ela é a mesma do Postgres do
@@ -55,5 +56,5 @@ jaja-news-ia, então os dois não sobem juntos: pare um antes de subir o outro
 - Mutation testing: `./mvnw test-compile org.pitest:pitest-maven:mutationCoverage` → `target/pit-reports/index.html`. Ao criar classe de lógica nova, acrescentá-la (e o teste) no `<configuration>` do plugin no `pom.xml`.
 - Testar à mão: `curl -X POST localhost:8080/webhooks/hotmart -H 'X-Hotmart-Hottok: HOTTOK_DE_TESTE' -H 'Content-Type: application/json' --data-binary @src/test/resources/fixtures/hotmart/purchase-approved.json`
 - `docker compose up -d` (Postgres local)
-- `HOTMART_HOTTOK=...` no ambiente para `spring-boot:run` (o run **App** do IntelliJ já usa o valor de teste)
+- `HOTMART_HOTTOK`, `META_PIXEL_ID` e `META_ACCESS_TOKEN` no ambiente para `spring-boot:run` (o run **App** do IntelliJ já usa o valor de teste)
 - `./mvnw test`

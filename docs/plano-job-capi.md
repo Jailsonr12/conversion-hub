@@ -67,7 +67,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
   - fica registrado no `estudo-integracoes.md` qual `action_source` foi aceito sem user agent (fecha E1);
   - fica registrado o formato da resposta de sucesso e de erro (para o J3).
 
-### J1 · Configuração da Meta
+### J1 · Configuração da Meta ✅
 - **Arquivos:** `config/MetaProperties.java`, `application.properties`
 - **O quê:** `META_PIXEL_ID`, `META_ACCESS_TOKEN` (segredo), `META_API_VERSION` (padrão `v26.0`), `META_TEST_EVENT_CODE` (opcional). Mesmo padrão do T1: `${VAR:}` + `@NotBlank`, `toString` mascarado. `[SEGURANÇA]`
 - **Aceite:** sem pixel ou token, a aplicação não sobe e diz qual variável falta; o token não aparece em log.
