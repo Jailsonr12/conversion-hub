@@ -18,6 +18,7 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - `HotmartWebhook` (T2): records do webhook 2.0 (Jackson 3), só com os campos usados; ignora campo desconhecido; dados pessoais com `toString` mascarado.
 - `UserDataHasher` (T3): normaliza e faz SHA-256 nas regras da Meta; campo vazio ou inválido fica fora (nunca o hash de ""); telefone sem DDD é descartado.
 - `WebhookSource` + `HotmartSource` + `CanonicalEvent` (T4): adaptador da Hotmart. Hottok em tempo constante (só o header vale); D6 para a chave; payload gravável por lista de permitidos; `WARN` sem dado pessoal quando a compra chega sem e-mail e telefone (D7).
+- `InboundEventRepository` (T5): upsert com `RETURNING id, received_count`. `payload` = `source` (sem dado pessoal) + `user_data` (só hash) + `custom_data`.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
@@ -38,7 +39,7 @@ e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/backlog.md`: ideias decididas para depois do MVP (B1: reprocessar com JSON cifrado por 7 dias).
 
 ## Próximo passo
-Seguir `docs/plano-endpoint-hotmart.md` a partir do **T5** (T0 a T4 feitos).
+Seguir `docs/plano-endpoint-hotmart.md` a partir do **T6** (T0 a T5 feitos).
 Endpoint do webhook da Hotmart: conferir o `X-HOTMART-HOTTOK` (401 se errado),
 normalizar e fazer hash de e-mail/telefone, gravar com o upsert e responder 200
 na hora. O envio para a CAPI fica com um job `@Scheduled`, separado.
