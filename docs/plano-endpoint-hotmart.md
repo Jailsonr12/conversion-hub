@@ -69,7 +69,7 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
 
 </details>
 
-### T0.5 · Migração V2: status `SKIPPED`
+### T0.5 · Migração V2: status `SKIPPED` ✅ (28/11/2026)
 - **Arquivos:** `db/migration/V2__add_skipped_status.sql`, `InboundEventMigrationTest`
 - **O quê:** trocar o `CHECK` do `status` para aceitar `SKIPPED`. A V1 não se edita: já está aplicada no `main`.
 - **Aceite:** `UPDATE ... SET status = 'SKIPPED'` passa; `status = 'ENVIADO'` continua recusado.
