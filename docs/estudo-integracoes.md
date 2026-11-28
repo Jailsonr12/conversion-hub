@@ -117,6 +117,7 @@ diferentes**. Por isso o desenho fica assim:
   - Datas da compra em ms: `data.purchase.order_date` e `data.purchase.approved_date`.
   - Telefone em duas partes: `data.buyer.checkout_phone_code` (DDD) e `data.buyer.checkout_phone`.
   - Eventos sem compra (`CLUB_*`, `SUBSCRIPTION_CANCELLATION`, `SWITCH_PLAN`...) **não têm** `data.purchase.transaction`.
+  - **Inconsistência:** eventos de compra mandam `creation_date`; os `CLUB_*` mandam `creationDate` (camelCase). O record aceita os dois.
   - Fixtures com dados falsos em `src/test/resources/fixtures/hotmart/`.
 - **Id de negócio:** `data.purchase.transaction` (ex.: `HP17715690036014`) **[confirmado]**.
 - **Tracking:** `src` (UTM da página de vendas) e `sck` (UTM do checkout) **[confirmado]**. Combinar com o gestor para mandar `fbclid`/`gclid` via `sck`/`src` quando possível.

@@ -51,6 +51,8 @@ class HotmartWebhookTest {
 		assertThat(webhook.event()).isEqualTo("CLUB_FIRST_ACCESS");
 		assertThat(webhook.id()).isNotBlank();
 		assertThat(webhook.data().purchase()).isNull();
+		// CLUB_* manda "creationDate" (camelCase), não "creation_date".
+		assertThat(webhook.creationDate()).isPositive();
 	}
 
 	@Test

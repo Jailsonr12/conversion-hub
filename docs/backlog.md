@@ -21,3 +21,29 @@
   - comando/endpoint interno para reprocessar.
 - **Puxar quando:** o primeiro cliente real estiver rodando, ou na primeira
   vez que o aviso do T4 disparar.
+
+## B2 · Origem da venda para dashboard
+
+- **Problema:** o gestor de tráfego quer saber **qual campanha vendeu**. Hoje o
+  payload gravado não guarda a origem.
+- **Ideia (28/11/2026):** acrescentar à lista de permitidos do `HotmartSource`
+  os campos de origem, que não são dado pessoal:
+  - `data.purchase.offer.metadata.source` / `campaign` / `variant`
+  - `data.purchase.sckPaymentLink`
+  - `src` e `sck` (UTMs do checkout) — **[a confirmar]**: não vieram no webhook
+    de teste; conferir numa venda real.
+  Depois, um dashboard (vendas e reembolsos por campanha e por produto).
+- **Custo:** baixo para gravar (records + lista de permitidos + teste); o
+  dashboard é um produto à parte.
+- **Puxar quando:** depois do MVP, junto do "relatório mensal" da ordem do
+  `decisoes.md`.
+
+## B3 · WhatsApp do comprador como telefone de reserva
+
+- **Problema:** se a compra vier sem o telefone do checkout, o match na Meta
+  perde um dado.
+- **Ideia (28/11/2026):** se a Hotmart passar a mandar um WhatsApp do
+  comprador, usá-lo **só com hash**, como `ph`, quando o telefone do checkout
+  faltar. **Nunca guardar aberto:** o conversion-hub é operador (LGPD), e a
+  Hotmart e o CRM da loja já guardam o contato.
+- **Puxar quando:** o campo aparecer num webhook real.
