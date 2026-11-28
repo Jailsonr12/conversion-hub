@@ -21,6 +21,7 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - `InboundEventRepository` (T5): upsert com `RETURNING id, received_count`. `payload` = `source` (sem dado pessoal) + `user_data` (só hash) + `custom_data`.
 - `WebhookController` (T6): `POST /webhooks/{source}` → 404 / 401 / 400 / 200. Não conhece nenhuma plataforma; o log só tem identificadores.
 - `LogPrivacyTest` (T7): nenhum caminho do endpoint loga dado pessoal ou segredo.
+- **Mutation testing (PIT 1.30.2)** nas classes de lógica pura (`UserDataHasher`, `HotmartSource`, `HotmartWebhook`): 97% dos mutantes mortos. Os 3 restantes são falso alarme: `name()` é testado pelo `WebhookControllerTest` (fora do escopo do PIT) e trocar o `toString` mascarado por `""` também não vaza nada.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
@@ -52,6 +53,7 @@ jaja-news-ia, então os dois não sobem juntos: pare um antes de subir o outro
 (`docker stop jaja-news-ia-postgres-1` / `docker compose down`).
 
 ## Rodar
+- Mutation testing: `./mvnw test-compile org.pitest:pitest-maven:mutationCoverage` → `target/pit-reports/index.html`. Ao criar classe de lógica nova, acrescentá-la (e o teste) no `<configuration>` do plugin no `pom.xml`.
 - Testar à mão: `curl -X POST localhost:8080/webhooks/hotmart -H 'X-Hotmart-Hottok: HOTTOK_DE_TESTE' -H 'Content-Type: application/json' --data-binary @src/test/resources/fixtures/hotmart/purchase-approved.json`
 - `docker compose up -d` (Postgres local)
 - `HOTMART_HOTTOK=...` no ambiente para `spring-boot:run` (o run **App** do IntelliJ já usa o valor de teste)
