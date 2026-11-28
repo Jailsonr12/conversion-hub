@@ -24,7 +24,7 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - **Mutation testing (PIT 1.30.2)** nas classes de lógica pura (`UserDataHasher`, `HotmartSource`, `HotmartWebhook`): 97% dos mutantes mortos. Os 3 restantes são falso alarme: `name()` é testado pelo `WebhookControllerTest` (fora do escopo do PIT) e trocar o `toString` mascarado por `""` também não vaza nada.
 - `MetaProperties` (J1): `META_PIXEL_ID` (só dígitos), `META_ACCESS_TOKEN` (segredo), `META_API_VERSION` (padrão `v26.0`), `META_TEST_EVENT_CODE` (opcional). Sem pixel ou token, não sobe. Nos testes: pixel `1234567890`, token `TOKEN_DE_TESTE`.
 - `MetaEventMapper` + `ClaimedEvent` (J2): linha gravada → corpo da CAPI (`event_time` em segundos, `event_id`, `action_source=website` provisório, `user_data` copiado sem refazer hash, `test_event_code` só no modo de teste). No PIT: 100% dos mutantes mortos.
-- **Conta Meta do dev restrita desde 2021** (sem contestação): ele não gera token. J0/J7 ficam para o primeiro cliente; J1–J6 com Meta falsa.
+- **Conta Meta do dev restrita desde 2021** (sem contestação): ele não gera token. **J0 feito** com o portfólio de uma parceira: dataset de teste `1818879839377067`. Token em `~/.config/conversion-hub/meta.env` (fora do repo, `chmod 600`; carregar com `set -a; . ~/.config/conversion-hub/meta.env; set +a`, nunca imprimir). O código de teste muda: pegar na aba Eventos de teste.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
@@ -46,7 +46,7 @@ e webhook. Leia antes de mexer em webhook ou na CAPI.
 
 ## Próximo passo
 Plano do job em `docs/plano-job-capi.md`. J1 e J2 feitos. Próximo: **J3** (`MetaClient`: `RestClient` + classificação de erro, testado com servidor HTTP falso).
-E1 (`action_source`) segue provisória até o J0 com o primeiro cliente.
+E1 fechada: `website` (J0). Classificação de erro do J3 já tem as respostas reais em `estudo-integracoes.md`.
 Atenção à **E2**: se o cliente já usa a CAPI nativa da Hotmart, a venda conta 2 vezes.
 
 Porta: fica na 5432 (padrão), por decisão. Ela é a mesma do Postgres do

@@ -265,3 +265,22 @@ Pontos em aberto para a V1:
 - [Hotmart, Kiwify ou Eduzz: comparativo 2026](https://www.freelasemcrise.com.br/blog/hotmart-kiwify-eduzz-comparativo)
 - [Hotmart vs Kiwify vs Eduzz](https://www.crazystack.com.br/2026/hotmart-vs-kiwify-vs-eduzz-comparativo)
 - [Melhor CRM para pequenas empresas (SocialHub)](https://www.socialhub.pro/blog/melhor-crm-para-pequenas-empresas/)
+
+## Resultado do J0 (28/11/2026): teste real no Test Events
+
+Envio manual com `curl` para `POST /v26.0/{dataset_id}/events`, token no header
+`Authorization: Bearer`, compra da fixture com hashes, `test_event_code`.
+
+| Envio | HTTP | Resposta |
+|---|---|---|
+| `action_source=website`, **sem** `client_user_agent` | 200 | `{"events_received":1,"messages":[]}`. Aparece no Test Events como "Compra · Processado · Servidor". |
+| `action_source=system_generated`, sem user agent | 200 | `{"events_received":1,"messages":[]}` |
+| Evento sem `event_name` | 400 | `code 100`, `error_subcode 2804019`, `is_transient:false`, `error_user_msg` diz o campo |
+| `event_time` de 8 dias atrás | 400 | `code 100`, `error_subcode 2804003`, `is_transient:false`, "muito antigo" |
+| Token inválido | 401 | `code 190`, "Malformed access token" (sem `is_transient`) |
+
+**Conclusões:**
+- **E1 fechada:** `website` sem user agent é aceito. Fica `website`.
+- **Classificação do J3:** `code 190` → credencial; `is_transient:true`, 5xx, 429 ou timeout → transitório; `is_transient:false` → erro do evento.
+- O `fbtrace_id` vem em toda resposta: guardar no `last_error` ajuda o suporte da Meta.
+
