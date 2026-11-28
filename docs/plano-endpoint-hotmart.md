@@ -74,12 +74,13 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
 - **O quê:** trocar o `CHECK` do `status` para aceitar `SKIPPED`. A V1 não se edita: já está aplicada no `main`.
 - **Aceite:** `UPDATE ... SET status = 'SKIPPED'` passa; `status = 'ENVIADO'` continua recusado.
 
-### T1 · Configuração do hottok
+### T1 · Configuração do hottok ✅ (28/11/2026)
 - **Arquivos:** `config/HotmartProperties.java`, `application.properties`
 - **O quê:** `@ConfigurationProperties("hub.hotmart")` com `hottok`, lido de `HOTMART_HOTTOK`. `[SEGURANÇA]`
 - **Aceite:**
   - sem `HOTMART_HOTTOK`, a aplicação **não sobe** e a mensagem diz qual variável falta;
   - o valor não aparece em log nem no `/actuator/env`.
+- **Achado:** `${HOTMART_HOTTOK}` sem padrão faz o Spring usar o **texto literal** como valor, e a aplicação subiria. Por isso é `${HOTMART_HOTTOK:}` + `@NotBlank`. Há um teste que documenta isso.
 
 ### T2 · Ler o JSON da Hotmart
 - **Arquivos:** `source/hotmart/HotmartWebhook.java` (records), teste `HotmartWebhookTest`
