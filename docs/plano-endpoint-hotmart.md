@@ -98,7 +98,7 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
   - campo vazio ou nulo → não entra no resultado (nunca o hash de `""`).
 - **Feito:** `event/UserData` (dados abertos, só em memória) + `meta/UserDataHasher` → mapa `em, ph, fn, ln, ct, st, zp, country`. Telefone sem DDD (menos de 10 dígitos) é **descartado**, não adivinhado.
 
-### T4 · Montar o evento interno
+### T4 · Montar o evento interno ✅ (28/11/2026)
 - **Arquivos:** `source/WebhookSource.java`, `source/hotmart/HotmartSource.java`, `event/CanonicalEvent.java`, teste `HotmartSourceTest`
 - **O quê:** a interface e a implementação da Hotmart: `authenticate` (hottok em tempo constante, `MessageDigest.isEqual`) e `toEvent` (webhook → `CanonicalEvent`, D3, D4, D5). `[SEGURANÇA]`
   - `source = HOTMART`
@@ -109,6 +109,8 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
   - o `payload` gerado não contém o e-mail nem o telefone da fixture (busca por texto);
   - evento que não vai para a Meta → evento com `sendToMeta = false` (vira `SKIPPED`).
   - `PURCHASE_APPROVED` **sem e-mail e sem telefone** → log `WARN` com o `id` do evento e sem dado pessoal (D7). Teste com `OutputCaptureExtension`.
+- **Feito:** payload gravável montado por **lista de permitidos** (campos conhecidos, sem o comprador): campo pessoal novo da Hotmart nunca entra. Só o header autentica; o `hottok` do corpo é ignorado. JSON inválido → `InvalidPayloadException`, sem repetir o corpo na mensagem.
+- **Achado:** eventos `CLUB_*` mandam `creationDate` (camelCase); os de compra, `creation_date`. O record aceita os dois.
 
 ### T5 · Gravar com o upsert
 - **Arquivos:** `event/InboundEventRepository.java`, teste `InboundEventRepositoryTest` (Testcontainers)

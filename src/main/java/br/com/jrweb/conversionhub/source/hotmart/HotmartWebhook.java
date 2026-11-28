@@ -2,6 +2,7 @@ package br.com.jrweb.conversionhub.source.hotmart;
 
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -18,7 +19,8 @@ public record HotmartWebhook(
 		String id,
 		String event,
 		String version,
-		@JsonProperty("creation_date") Long creationDate,
+		// Eventos de compra mandam creation_date; os de área de membros (CLUB_*), creationDate.
+		@JsonProperty("creation_date") @JsonAlias("creationDate") Long creationDate,
 		Data data) {
 
 	@JsonIgnoreProperties(ignoreUnknown = true)
