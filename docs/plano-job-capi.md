@@ -95,8 +95,8 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 
   - o token não aparece em log nem em mensagem de erro.
 
-### J4 · Repositório do envio
-- **Arquivos:** `event/InboundEventRepository.java` (novos métodos), teste com Testcontainers
+### J4 · Repositório do envio ✅
+- **Arquivos:** `event/DeliveryRepository.java` (classe nova: o lado do envio fica separado do lado da entrada), teste com Testcontainers
 - **O quê:** `claimDue(limit)` com `FOR UPDATE SKIP LOCKED`; `markSent`, `markRetry(next)`, `markFailed(erro)`, `markExpired`; `expireOldFailed()` (E10); `requeueFailed()` (E10, usado pelo runbook).
 - **Aceite:**
   - duas transações chamando `claimDue` ao mesmo tempo nunca recebem a mesma linha;

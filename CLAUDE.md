@@ -25,6 +25,7 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - `MetaProperties` (J1): `META_PIXEL_ID` (só dígitos), `META_ACCESS_TOKEN` (segredo), `META_API_VERSION` (padrão `v26.0`), `META_TEST_EVENT_CODE` (opcional). Sem pixel ou token, não sobe. Nos testes: pixel `1234567890`, token `TOKEN_DE_TESTE`.
 - `MetaEventMapper` + `ClaimedEvent` (J2): linha gravada → corpo da CAPI (`event_time` em segundos, `event_id`, `action_source=website` provisório, `user_data` copiado sem refazer hash, `test_event_code` só no modo de teste). No PIT: 100% dos mutantes mortos.
 - `MetaClient` + `MetaResponseClassifier` (J3): POST `/{versão}/{pixel}/events`, token no header `Authorization`, timeout `hub.meta.timeout` (10s). Classifica em `OK` / `EVENT_ERROR` / `TRANSIENT` / `CREDENTIAL` com as respostas reais do J0; `error` leva códigos + `fbtrace_id`, nunca o token. Testado contra servidor HTTP local. Classificador no PIT: 0 mutantes vivos.
+- `DeliveryRepository` (J4): `claimDue` (`FOR UPDATE SKIP LOCKED`, exige transação aberta, ignora `event_time` velho), `markSent/Retry/Failed` (só em linha `PENDING`; senão lança exceção), `expireOverdue` (PENDING/FAILED velhos → EXPIRED), `requeueFailed` (runbook). `ClaimedEvent` ganhou `attempts`.
 - **Conta Meta do dev restrita desde 2021** (sem contestação): ele não gera token. **J0 feito** com o portfólio de uma parceira: dataset de teste `1818879839377067`. Token em `~/.config/conversion-hub/meta.env` (fora do repo, `chmod 600`; carregar com `set -a; . ~/.config/conversion-hub/meta.env; set +a`, nunca imprimir). O código de teste muda: pegar na aba Eventos de teste.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
@@ -46,7 +47,7 @@ e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/backlog.md`: ideias decididas para depois do MVP (B1: reprocessar com JSON cifrado por 7 dias).
 
 ## Próximo passo
-Plano do job em `docs/plano-job-capi.md`. J0 a J3 feitos. Próximo: **J4** (repositório do envio: `claimDue` com `FOR UPDATE SKIP LOCKED`, `markSent/Retry/Failed/Expired`, `requeueFailed`).
+Plano do job em `docs/plano-job-capi.md`. J0 a J4 feitos. Próximo: **J5** (`MetaDeliveryJob`: `@Scheduled` desligável, junta mapper + client + repositório, backoff do E4).
 E1 fechada: `website` (J0). Classificação de erro do J3 já tem as respostas reais em `estudo-integracoes.md`.
 Atenção à **E2**: se o cliente já usa a CAPI nativa da Hotmart, a venda conta 2 vezes.
 

@@ -39,7 +39,7 @@ class MetaEventMapperTest {
 
 	@Test
 	void eventTimeVaiEmSegundosDescartandoOsMilissegundos() {
-		ClaimedEvent withMillis = new ClaimedEvent(1, "Purchase", Instant.ofEpochMilli(1511783346999L), "x",
+		ClaimedEvent withMillis = new ClaimedEvent(1, 0, "Purchase", Instant.ofEpochMilli(1511783346999L), "x",
 				payload(Map.of("em", EMAIL_HASH), customData()));
 
 		assertThat(single(real.toRequestBody(List.of(withMillis)))).containsEntry("event_time", 1511783346L);
@@ -64,7 +64,7 @@ class MetaEventMapperTest {
 		Map<String, Object> noValue = new HashMap<>();
 		noValue.put("value", null);
 		noValue.put("currency", "BRL");
-		ClaimedEvent event = new ClaimedEvent(1, "Purchase", Instant.EPOCH, "x", payload(Map.of(), noValue));
+		ClaimedEvent event = new ClaimedEvent(1, 0, "Purchase", Instant.EPOCH, "x", payload(Map.of(), noValue));
 
 		assertThat(single(real.toRequestBody(List.of(event))).get("custom_data")).isEqualTo(Map.of("currency", "BRL"));
 	}
@@ -73,14 +73,14 @@ class MetaEventMapperTest {
 	void semCustomDataNaoMandaOCampo() {
 		Map<String, Object> noCustom = new LinkedHashMap<>();
 		noCustom.put("user_data", Map.of("em", EMAIL_HASH));
-		ClaimedEvent event = new ClaimedEvent(1, "Purchase", Instant.EPOCH, "x", noCustom);
+		ClaimedEvent event = new ClaimedEvent(1, 0, "Purchase", Instant.EPOCH, "x", noCustom);
 
 		assertThat(single(real.toRequestBody(List.of(event)))).doesNotContainKey("custom_data");
 	}
 
 	@Test
 	void semUserDataMandaMapaVazio() {
-		ClaimedEvent event = new ClaimedEvent(1, "Purchase", Instant.EPOCH, "x", Map.of("custom_data", customData()));
+		ClaimedEvent event = new ClaimedEvent(1, 0, "Purchase", Instant.EPOCH, "x", Map.of("custom_data", customData()));
 
 		assertThat(single(real.toRequestBody(List.of(event))).get("user_data")).isEqualTo(Map.of());
 	}
@@ -92,7 +92,7 @@ class MetaEventMapperTest {
 		userData.put("ph", "");
 		userData.put("ct", 123);
 		userData.put("fn", null);
-		ClaimedEvent event = new ClaimedEvent(1, "Purchase", Instant.EPOCH, "x", payload(userData, customData()));
+		ClaimedEvent event = new ClaimedEvent(1, 0, "Purchase", Instant.EPOCH, "x", payload(userData, customData()));
 
 		assertThat(single(real.toRequestBody(List.of(event))).get("user_data")).isEqualTo(Map.of("em", EMAIL_HASH));
 	}
@@ -109,7 +109,7 @@ class MetaEventMapperTest {
 
 	@Test
 	void loteMantemAOrdem() {
-		ClaimedEvent second = new ClaimedEvent(2, "Purchase", Instant.EPOCH, "hotmart:HP2:purchase",
+		ClaimedEvent second = new ClaimedEvent(2, 0, "Purchase", Instant.EPOCH, "hotmart:HP2:purchase",
 				payload(Map.of(), customData()));
 
 		List<?> data = (List<?>) real.toRequestBody(List.of(purchase(), second)).get("data");
@@ -129,7 +129,7 @@ class MetaEventMapperTest {
 	}
 
 	private static ClaimedEvent purchase() {
-		return new ClaimedEvent(1, "Purchase", Instant.ofEpochSecond(1511783346), "hotmart:HP16015479281022:purchase",
+		return new ClaimedEvent(1, 0, "Purchase", Instant.ofEpochSecond(1511783346), "hotmart:HP16015479281022:purchase",
 				payload(Map.of("em", EMAIL_HASH, "ph", PHONE_HASH), customData()));
 	}
 
