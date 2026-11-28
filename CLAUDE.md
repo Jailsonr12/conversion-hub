@@ -14,6 +14,7 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
   `ON CONFLICT DO UPDATE` (opção B). Estado do retry na própria linha.
 - `V2__add_skipped_status.sql`: status `SKIPPED` (gravado, não vai para a Meta).
 - `InboundEventMigrationTest`: 8 cenários das migrações num Postgres real.
+- `HotmartProperties` (T1): hottok de `HOTMART_HOTTOK`; sem ela a aplicação não sobe. Nos testes vale `HOTTOK_DE_TESTE` (`src/test/resources/config/`). `/actuator/env` não exposto.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
@@ -33,7 +34,7 @@ e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/plano-endpoint-hotmart.md`: tarefas T0–T7 do endpoint, com critério de aceite.
 
 ## Próximo passo
-Seguir `docs/plano-endpoint-hotmart.md` a partir do **T1** (T0 e T0.5 feitos).
+Seguir `docs/plano-endpoint-hotmart.md` a partir do **T2** (T0, T0.5 e T1 feitos).
 Endpoint do webhook da Hotmart: conferir o `X-HOTMART-HOTTOK` (401 se errado),
 normalizar e fazer hash de e-mail/telefone, gravar com o upsert e responder 200
 na hora. O envio para a CAPI fica com um job `@Scheduled`, separado.
@@ -44,4 +45,5 @@ jaja-news-ia, então os dois não sobem juntos: pare um antes de subir o outro
 
 ## Rodar
 - `docker compose up -d` (Postgres local)
+- `HOTMART_HOTTOK=...` no ambiente para `spring-boot:run` (o run **App** do IntelliJ já usa o valor de teste)
 - `./mvnw test`
