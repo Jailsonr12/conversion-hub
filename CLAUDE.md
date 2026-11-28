@@ -19,6 +19,7 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - `UserDataHasher` (T3): normaliza e faz SHA-256 nas regras da Meta; campo vazio ou inválido fica fora (nunca o hash de ""); telefone sem DDD é descartado.
 - `WebhookSource` + `HotmartSource` + `CanonicalEvent` (T4): adaptador da Hotmart. Hottok em tempo constante (só o header vale); D6 para a chave; payload gravável por lista de permitidos; `WARN` sem dado pessoal quando a compra chega sem e-mail e telefone (D7).
 - `InboundEventRepository` (T5): upsert com `RETURNING id, received_count`. `payload` = `source` (sem dado pessoal) + `user_data` (só hash) + `custom_data`.
+- `WebhookController` (T6): `POST /webhooks/{source}` → 404 / 401 / 400 / 200. Não conhece nenhuma plataforma; o log só tem identificadores.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
@@ -39,7 +40,7 @@ e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/backlog.md`: ideias decididas para depois do MVP (B1: reprocessar com JSON cifrado por 7 dias).
 
 ## Próximo passo
-Seguir `docs/plano-endpoint-hotmart.md` a partir do **T6** (T0 a T5 feitos).
+Seguir `docs/plano-endpoint-hotmart.md` a partir do **T7** (T0 a T6 feitos).
 Endpoint do webhook da Hotmart: conferir o `X-HOTMART-HOTTOK` (401 se errado),
 normalizar e fazer hash de e-mail/telefone, gravar com o upsert e responder 200
 na hora. O envio para a CAPI fica com um job `@Scheduled`, separado.
@@ -49,6 +50,7 @@ jaja-news-ia, então os dois não sobem juntos: pare um antes de subir o outro
 (`docker stop jaja-news-ia-postgres-1` / `docker compose down`).
 
 ## Rodar
+- Testar à mão: `curl -X POST localhost:8080/webhooks/hotmart -H 'X-Hotmart-Hottok: HOTTOK_DE_TESTE' -H 'Content-Type: application/json' --data-binary @src/test/resources/fixtures/hotmart/purchase-approved.json`
 - `docker compose up -d` (Postgres local)
 - `HOTMART_HOTTOK=...` no ambiente para `spring-boot:run` (o run **App** do IntelliJ já usa o valor de teste)
 - `./mvnw test`
