@@ -8,6 +8,12 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 ## Feito
 - Esqueleto Spring Boot 4.2 / Java 25 (Web, Validation, JPA, PostgreSQL, Flyway, Actuator, Testcontainers).
 - `compose.yaml` com Postgres local. Teste de contexto passando.
+- Postgres fixado na tag `19` (compose e Testcontainers). Não usar `latest`: ele pula de versão grande sozinho.
+- `V1__create_inbound_event.sql`: tabela única `inbound_event`. Idempotência por
+  `UNIQUE (source, source_event_key)`; a cópia soma em `received_count` via
+  `ON CONFLICT DO UPDATE` (opção B). Estado do retry na própria linha.
+- `InboundEventMigrationTest`: 7 cenários da V1 num Postgres real.
+- Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
 `docs/decisoes.md`: oferta, MVP enxuto (Hotmart → Meta, uma tabela), site do
@@ -21,10 +27,12 @@ de origem e desenho de idempotência + retry. Atenção: o Google agora é a
 para novos usuários de import offline desde 15/06/2026.
 
 ## Próximo passo
-Primeira migração Flyway (`V1__...sql`): tabela de log dos eventos recebidos.
-Ponto em discussão: **idempotência** — o mesmo webhook pode chegar duas vezes
-(retry da plataforma). A deduplicação é pelo id da compra/evento na origem,
-não pelo cliente. Isso define uma coluna com restrição UNIQUE.
+Endpoint do webhook da Hotmart: conferir o `X-HOTMART-HOTTOK` (401 se errado),
+normalizar e fazer hash de e-mail/telefone, gravar com o upsert e responder 200
+na hora. O envio para a CAPI fica com um job `@Scheduled`, separado.
+Antes: capturar um webhook real da Hotmart para confirmar o `source_event_key`.
+
+Aberto: a porta 5432 conflita com o Postgres do jaja-news-ia. Sugestão: 5434.
 
 ## Rodar
 - `docker compose up -d` (Postgres local)
