@@ -47,7 +47,8 @@ class LogPrivacyTest {
 			"Produtor Teste",
 			"Afiliado Teste",
 			"vaza@example.com",
-			HOTTOK);
+			HOTTOK,
+			"TOKEN_DE_TESTE");
 
 	@Autowired
 	private MockMvc mvc;
