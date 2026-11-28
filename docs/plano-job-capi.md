@@ -80,7 +80,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
   - `user_data` sai igual ao do banco (nenhum hash refeito, nenhum dado aberto);
   - com `META_TEST_EVENT_CODE`, o corpo leva `test_event_code`.
 
-### J3 · Cliente HTTP da Meta
+### J3 · Cliente HTTP da Meta ✅
 - **Arquivos:** `meta/MetaClient.java`, teste `MetaClientTest` (servidor HTTP falso)
 - **O quê:** `RestClient` com timeout; devolve o resultado classificado pelo E5: `OK`, `EVENT_ERROR`, `TRANSIENT`, `CREDENTIAL`. `[SEGURANÇA]`
 - **Aceite:**
