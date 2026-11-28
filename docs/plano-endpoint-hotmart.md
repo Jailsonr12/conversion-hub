@@ -112,10 +112,16 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
 - **Feito:** payload gravável montado por **lista de permitidos** (campos conhecidos, sem o comprador): campo pessoal novo da Hotmart nunca entra. Só o header autentica; o `hottok` do corpo é ignorado. JSON inválido → `InvalidPayloadException`, sem repetir o corpo na mensagem.
 - **Achado:** eventos `CLUB_*` mandam `creationDate` (camelCase); os de compra, `creation_date`. O record aceita os dois.
 
-### T5 · Gravar com o upsert
+### T5 · Gravar com o upsert ✅ (28/11/2026)
 - **Arquivos:** `event/InboundEventRepository.java`, teste `InboundEventRepositoryTest` (Testcontainers)
 - **O quê:** o mesmo `INSERT ... ON CONFLICT DO UPDATE` do `InboundEventMigrationTest`, com `JdbcTemplate`.
 - **Aceite:** gravar o mesmo evento 2 vezes → 1 linha com `received_count = 2`.
+- **Feito:** `upsert(CanonicalEvent, hashedUserData)` devolve `id` e `received_count` (`duplicate()`). `PENDING` com `next_attempt_at`; `SKIPPED` sem. A cópia não altera o evento original.
+- **Formato do `payload`** (o job da CAPI só terá o que está aqui):
+  ```json
+  { "source": {…lista de permitidos…}, "user_data": {"em": "<hash>", …}, "custom_data": {"value": 1500, "currency": "BRL"} }
+  ```
+  Reembolsos por produto: `payload->'source'->'product'->>'id'`.
 
 ### T6 · O endpoint
 - **Arquivos:** `web/WebhookController.java`, teste `WebhookControllerTest` (MockMvc + Testcontainers)
