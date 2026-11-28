@@ -89,13 +89,14 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
 - **Aceite:** a fixture do T0 vira objeto com `event = PURCHASE_APPROVED` e `transaction` preenchido; um campo extra no JSON não quebra.
 - **Extra:** `Buyer` e `Address` têm `toString` mascarado, e o `hottok` do corpo não é mapeado.
 
-### T3 · Normalizar e fazer hash
+### T3 · Normalizar e fazer hash ✅ (28/11/2026)
 - **Arquivos:** `meta/UserDataHasher.java`, teste `UserDataHasherTest`
 - **O quê:** regras da seção 5a. SHA-256 em hex minúsculo. `[SEGURANÇA]`
 - **Aceite:**
   - `"  Maria@Gmail.com "` → `8ff54eeab415dc1a98c472d605195268015352a8b462ab174fe2525b1460e9d6`
   - `"(51) 99999-8888"` → `197aea5afeb32a160df2f4b29b74fa4c898a51d003bb7b47368988b188e98ef2` (DDI 55 acrescentado)
   - campo vazio ou nulo → não entra no resultado (nunca o hash de `""`).
+- **Feito:** `event/UserData` (dados abertos, só em memória) + `meta/UserDataHasher` → mapa `em, ph, fn, ln, ct, st, zp, country`. Telefone sem DDD (menos de 10 dígitos) é **descartado**, não adivinhado.
 
 ### T4 · Montar o evento interno
 - **Arquivos:** `source/WebhookSource.java`, `source/hotmart/HotmartSource.java`, `event/CanonicalEvent.java`, teste `HotmartSourceTest`

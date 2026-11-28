@@ -16,6 +16,7 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - `InboundEventMigrationTest`: 8 cenários das migrações num Postgres real.
 - `HotmartProperties` (T1): hottok de `HOTMART_HOTTOK`; sem ela a aplicação não sobe. Nos testes vale `HOTTOK_DE_TESTE` (`src/test/resources/config/`). `/actuator/env` não exposto.
 - `HotmartWebhook` (T2): records do webhook 2.0 (Jackson 3), só com os campos usados; ignora campo desconhecido; dados pessoais com `toString` mascarado.
+- `UserDataHasher` (T3): normaliza e faz SHA-256 nas regras da Meta; campo vazio ou inválido fica fora (nunca o hash de ""); telefone sem DDD é descartado.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
@@ -36,7 +37,7 @@ e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/backlog.md`: ideias decididas para depois do MVP (B1: reprocessar com JSON cifrado por 7 dias).
 
 ## Próximo passo
-Seguir `docs/plano-endpoint-hotmart.md` a partir do **T3** (T0 a T2 feitos).
+Seguir `docs/plano-endpoint-hotmart.md` a partir do **T4** (T0 a T3 feitos).
 Endpoint do webhook da Hotmart: conferir o `X-HOTMART-HOTTOK` (401 se errado),
 normalizar e fazer hash de e-mail/telefone, gravar com o upsert e responder 200
 na hora. O envio para a CAPI fica com um job `@Scheduled`, separado.
