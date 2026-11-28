@@ -47,3 +47,14 @@
   faltar. **Nunca guardar aberto:** o conversion-hub é operador (LGPD), e a
   Hotmart e o CRM da loja já guardam o contato.
 - **Puxar quando:** o campo aparecer num webhook real.
+
+## B4 · Alerta no celular (Telegram)
+
+- **Problema:** no MVP, o alerta de `FAILED` é um log `ERROR` e o
+  `/actuator/health` em `DOWN` (E11 do `plano-job-capi.md`). Alguém precisa
+  olhar, ou um monitor externo precisa consultar.
+- **Ideia (28/11/2026):** mandar o alerta para o Telegram, reaproveitando o
+  bot do Jajá Money. Só contagens e chaves, nunca dado pessoal.
+- **Puxar quando:** junto de "alertas", o primeiro item pós-MVP do
+  `decisoes.md`. Antes do primeiro cliente real.
+

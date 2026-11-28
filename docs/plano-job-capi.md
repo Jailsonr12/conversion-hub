@@ -19,9 +19,12 @@ flowchart TD
     G -- "token inválido" --> K["para o lote, continua PENDING<br/>log ERROR"]
     J --> L{"passou de 5<br/>tentativas?"}
     L -- sim --> I
+    I --> M["alerta: investigar<br/>(log ERROR + health DOWN)"]
+    M --> N["corrigido: reenvio manual<br/>FAILED → PENDING"]
+    N --> B
 ```
 
-*O caminho de um evento `PENDING` até `SENT`, `FAILED` ou `EXPIRED`.*
+*O caminho de um evento `PENDING` até `SENT` ou `EXPIRED`. `FAILED` não é o fim: é uma parada para investigar, e o evento pode voltar para `PENDING`.*
 
 ## Fatos que mudam o desenho
 
@@ -40,7 +43,10 @@ flowchart TD
 | E1 | `action_source` | **Aberta.** Testar no J0: `website` sem user agent é aceito? Se não, `system_generated` ou `other`. A escolha é uma declaração à Meta: precisa ser verdadeira. |
 | E2 | Integração nativa da Hotmart | **Aberta.** Regra provisória: não ligar o envio para um cliente que já usa a CAPI nativa da Hotmart, até saber se dá para usar o mesmo `event_id`. |
 | E3 | Prazo | Marcar `EXPIRED` quando `event_time` passar de **6 dias**: 1 dia de margem antes do limite de 7. |
-| E4 | Retry | Até **5 tentativas**: 1 min, 5 min, 30 min, 2 h, 12 h. Na 5ª falha → `FAILED`. |
+| E4 | Retry | Até **5 tentativas**: 1 min, 5 min, 30 min, 2 h, 12 h (~15 h no total). Na 5ª falha → `FAILED`. |
+| E9 | **Significado do `FAILED`** | **"Precisa de investigação", não "perdido".** (Ideia de 28/11/2026.) Falhar ~15 h seguidas ou receber erro de evento indica mudança na Meta ou bug nosso. O evento fica parado, o alerta dispara, corrige-se a causa e **reenvia-se** dentro do prazo. |
+| E10 | Reenvio | Comando documentado (runbook) que volta `FAILED` → `PENDING` com `attempts = 0`, **só** para `event_time` dentro de 6 dias. Um `FAILED` que passa de 6 dias vira `EXPIRED` sozinho. |
+| E11 | Alerta no MVP | Log `ERROR` a cada `FAILED` (sem dado pessoal) + `/actuator/health` **`DOWN`** enquanto houver `FAILED` ou `PENDING` atrasado há mais de 1 h. Um monitor externo consulta o health. Notificação no celular: `backlog.md` B4. |
 | E5 | Classes de erro | Erro do **evento** (4xx de validação) → `FAILED` sem retry. **Transitório** (5xx, timeout, 429) → retry. **Credencial** (token inválido/expirado) → não gasta tentativa: para o lote, mantém `PENDING`, log `ERROR`. |
 | E6 | Lote | Até **50 eventos** por requisição (a Meta aceita 1.000). Se um evento do lote passar de 7 dias, a Meta recusa o lote inteiro — o E3 impede isso. |
 | E7 | Concorrência | `FOR UPDATE SKIP LOCKED`: duas instâncias nunca pegam o mesmo evento. |
@@ -89,11 +95,12 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 
 ### J4 · Repositório do envio
 - **Arquivos:** `event/InboundEventRepository.java` (novos métodos), teste com Testcontainers
-- **O quê:** `claimDue(limit)` com `FOR UPDATE SKIP LOCKED`; `markSent`, `markRetry(next)`, `markFailed(erro)`, `markExpired`.
+- **O quê:** `claimDue(limit)` com `FOR UPDATE SKIP LOCKED`; `markSent`, `markRetry(next)`, `markFailed(erro)`, `markExpired`; `expireOldFailed()` (E10); `requeueFailed()` (E10, usado pelo runbook).
 - **Aceite:**
   - duas transações chamando `claimDue` ao mesmo tempo nunca recebem a mesma linha;
   - `SKIPPED`, `SENT` e eventos com `next_attempt_at` no futuro nunca são pegos;
   - `last_error` nunca guarda o token.
+  - `requeueFailed()` volta para `PENDING` só os `FAILED` com `event_time` dentro de 6 dias; os mais velhos ficam.
 
 ### J5 · O job
 - **Arquivos:** `meta/MetaDeliveryJob.java`, teste de ponta a ponta (Testcontainers + Meta falsa)
@@ -104,7 +111,9 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 |---|---|
 | Meta responde OK | `SENT`, `sent_at` preenchido |
 | Meta responde 500 | `PENDING`, `attempts = 1`, `next_attempt_at` ≈ +1 min |
-| 5ª falha transitória | `FAILED` |
+| 5ª falha transitória | `FAILED` + log `ERROR` |
+| `FAILED` reenviado pelo runbook e Meta OK | `SENT` |
+| `FAILED` com `event_time` de 6 dias e 1 h | `EXPIRED` |
 | Meta responde erro de evento | `FAILED` na hora |
 | Token inválido | continua `PENDING`, `attempts = 0`, log `ERROR` |
 | `event_time` com 6 dias e 1 h | `EXPIRED`, sem chamar a Meta |
@@ -112,6 +121,14 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 ### J6 · Log sem segredo
 - **O quê:** igual ao T7, para o job: contagens e chaves, nunca token, `user_data` ou payload.
 - **Aceite:** teste com `OutputCaptureExtension` passando por todos os caminhos do J5.
+
+### J6.5 · Health e runbook de reenvio
+- **Arquivos:** `meta/MetaDeliveryHealthIndicator.java`, `docs/runbook-reenvio.md`
+- **O quê:** E11 no `/actuator/health`; runbook com o passo a passo de investigar um `FAILED` (ler `last_error`, achar a causa, corrigir, reenviar). `[SEGURANÇA]`: o health público só mostra `UP`/`DOWN`, sem detalhes.
+- **Aceite:**
+  - com um `FAILED` no banco, `/actuator/health` responde `DOWN`; sem nenhum, `UP`;
+  - o corpo do health não mostra chave, erro nem contagem para quem não está autenticado;
+  - o runbook, executado num banco de teste, faz o `FAILED` voltar e virar `SENT`.
 
 ### J7 · Ponta a ponta de verdade
 - **O quê:** app rodando + webhook da fixture com `curl` + job enviando ao **Test Events** real.
@@ -122,6 +139,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 - [ ] PIT inclui `MetaEventMapper` e a classificação de erro do `MetaClient`;
 - [ ] J7 feito com o Test Events real;
 - [ ] E1 e E2 fechadas e registradas.
+- [ ] Runbook de reenvio testado (J6.5).
 
 ## Fontes
 - [Meta: parâmetros de evento de servidor](https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/server-event)
