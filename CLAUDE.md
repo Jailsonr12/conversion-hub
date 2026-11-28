@@ -33,6 +33,7 @@ para novos usuários de import offline desde 15/06/2026.
 `docs/regras-do-jogo.md`: leilão, evento, match, deduplicação, hash, 7 dias, LGPD
 e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/plano-endpoint-hotmart.md`: tarefas T0–T7 do endpoint, com critério de aceite.
+`docs/backlog.md`: ideias decididas para depois do MVP (B1: reprocessar com JSON cifrado por 7 dias).
 
 ## Próximo passo
 Seguir `docs/plano-endpoint-hotmart.md` a partir do **T3** (T0 a T2 feitos).
