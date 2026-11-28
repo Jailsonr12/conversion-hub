@@ -82,10 +82,11 @@ Ordem por dependência: dados → lógica → endpoint. `[SEGURANÇA]` = toca da
   - o valor não aparece em log nem no `/actuator/env`.
 - **Achado:** `${HOTMART_HOTTOK}` sem padrão faz o Spring usar o **texto literal** como valor, e a aplicação subiria. Por isso é `${HOTMART_HOTTOK:}` + `@NotBlank`. Há um teste que documenta isso.
 
-### T2 · Ler o JSON da Hotmart
+### T2 · Ler o JSON da Hotmart ✅ (28/11/2026)
 - **Arquivos:** `source/hotmart/HotmartWebhook.java` (records), teste `HotmartWebhookTest`
 - **O quê:** records com só os campos usados (`event`, `creation_date`, `data.buyer`, `data.purchase`). Campo desconhecido é ignorado.
 - **Aceite:** a fixture do T0 vira objeto com `event = PURCHASE_APPROVED` e `transaction` preenchido; um campo extra no JSON não quebra.
+- **Extra:** `Buyer` e `Address` têm `toString` mascarado, e o `hottok` do corpo não é mapeado.
 
 ### T3 · Normalizar e fazer hash
 - **Arquivos:** `meta/UserDataHasher.java`, teste `UserDataHasherTest`
