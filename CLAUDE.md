@@ -20,6 +20,7 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - `WebhookSource` + `HotmartSource` + `CanonicalEvent` (T4): adaptador da Hotmart. Hottok em tempo constante (só o header vale); D6 para a chave; payload gravável por lista de permitidos; `WARN` sem dado pessoal quando a compra chega sem e-mail e telefone (D7).
 - `InboundEventRepository` (T5): upsert com `RETURNING id, received_count`. `payload` = `source` (sem dado pessoal) + `user_data` (só hash) + `custom_data`.
 - `WebhookController` (T6): `POST /webhooks/{source}` → 404 / 401 / 400 / 200. Não conhece nenhuma plataforma; o log só tem identificadores.
+- `LogPrivacyTest` (T7): nenhum caminho do endpoint loga dado pessoal ou segredo.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
 ## Decisões
@@ -40,10 +41,11 @@ e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/backlog.md`: ideias decididas para depois do MVP (B1: reprocessar com JSON cifrado por 7 dias).
 
 ## Próximo passo
-Seguir `docs/plano-endpoint-hotmart.md` a partir do **T7** (T0 a T6 feitos).
-Endpoint do webhook da Hotmart: conferir o `X-HOTMART-HOTTOK` (401 se errado),
-normalizar e fazer hash de e-mail/telefone, gravar com o upsert e responder 200
-na hora. O envio para a CAPI fica com um job `@Scheduled`, separado.
+O plano do endpoint (`docs/plano-endpoint-hotmart.md`) está **concluído**.
+Próximo: planejar o **job da CAPI** — `@Scheduled` que lê os `PENDING`
+(`FOR UPDATE SKIP LOCKED`), monta o evento com `payload.user_data` e
+`payload.custom_data`, envia para a Meta (`test_event_code` primeiro), marca
+`SENT`/`FAILED`, faz retry com backoff e `EXPIRED` antes dos 7 dias.
 
 Porta: fica na 5432 (padrão), por decisão. Ela é a mesma do Postgres do
 jaja-news-ia, então os dois não sobem juntos: pare um antes de subir o outro
