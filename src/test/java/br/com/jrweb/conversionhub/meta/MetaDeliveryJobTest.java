@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -13,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -204,15 +208,35 @@ class MetaDeliveryJobTest {
 	}
 
 	@Test
-	void failedReenviadoPeloRunbookViraSent() {
-		long id = insert("HP1", "FAILED", 5, Instant.now().minus(Duration.ofDays(2)));
-		jdbc.update("UPDATE inbound_event SET next_attempt_at = NULL WHERE id = ?", id);
+	void runbookDeReenvioFazOFailedVirarSent() throws IOException {
+		// J6.5: roda o SQL do próprio runbook, como a pessoa de plantão faria.
+		answer = body -> EVENT_ERROR;
+		long id = pending("HP1", 0);
+		long old = insert("F_VELHO", "FAILED", 5, Instant.now().minus(Duration.ofDays(6).plusHours(1)));
+		job.runOnce();
+		assertThat(status(id)).isEqualTo("FAILED");
 
-		jdbc.update("UPDATE inbound_event SET status = 'PENDING', attempts = 0, next_attempt_at = now()"
-				+ " WHERE status = 'FAILED' AND event_time > now() - interval '6 days'");
+		// Passo 2 acha a venda; passo 6 a devolve para a fila (a velha fica de fora).
+		assertThat(jdbc.queryForList(runbookStep("passo 2: listar"))).extracting(r -> r.get("id")).contains(id);
+		jdbc.update("UPDATE inbound_event SET status = 'FAILED', next_attempt_at = NULL WHERE id = ?", old);
+		int requeued = jdbc.update(runbookStep("passo 6: reenviar"));
+		assertThat(requeued).isEqualTo(1);
+
+		answer = body -> OK; // causa corrigida (passo 4)
 		job.runOnce();
 
 		assertThat(status(id)).isEqualTo("SENT");
+		assertThat(row(id).get("last_error")).isNull();
+		assertThat(jdbc.queryForList(runbookStep("passo 7: conferir"))).isNotEmpty();
+	}
+
+	/** O bloco ```sql do runbook que começa com "-- {step}". */
+	private static String runbookStep(String step) throws IOException {
+		String runbook = Files.readString(Path.of("docs/runbook-reenvio.md"));
+		Matcher m = Pattern.compile("```sql\n-- " + Pattern.quote(step) + "\n(.*?)```", Pattern.DOTALL)
+				.matcher(runbook);
+		assertThat(m.find()).as("runbook sem o bloco \"%s\"", step).isTrue();
+		return m.group(1);
 	}
 
 	@Test

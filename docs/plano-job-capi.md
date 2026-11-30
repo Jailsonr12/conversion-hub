@@ -126,7 +126,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 - **O quê:** igual ao T7, para o job: contagens e chaves, nunca token, `user_data` ou payload.
 - **Aceite:** teste com `OutputCaptureExtension` passando por todos os caminhos do J5.
 
-### J6.5 · Health e runbook de reenvio
+### J6.5 · Health e runbook de reenvio ✅
 - **Arquivos:** `meta/MetaDeliveryHealthIndicator.java`, `docs/runbook-reenvio.md`
 - **O quê:** E11 no `/actuator/health`; runbook com o passo a passo de investigar um `FAILED` (ler `last_error`, achar a causa, corrigir, reenviar). `[SEGURANÇA]`: o health público só mostra `UP`/`DOWN`, sem detalhes.
 - **Aceite:**
@@ -153,7 +153,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 - [ ] PIT inclui `MetaEventMapper` e a classificação de erro do `MetaClient`;
 - [ ] J7 feito com o Test Events real;
 - [ ] E1 e E2 fechadas e registradas.
-- [ ] Runbook de reenvio testado (J6.5).
+- [x] Runbook de reenvio testado (J6.5).
 - [ ] Canário rodando contra o Test Events real (J8).
 
 ## Fontes
