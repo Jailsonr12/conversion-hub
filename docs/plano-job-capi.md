@@ -134,7 +134,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
   - o corpo do health não mostra chave, erro nem contagem para quem não está autenticado;
   - o runbook, executado num banco de teste, faz o `FAILED` voltar e virar `SENT`.
 
-### J7 · Ponta a ponta de verdade
+### J7 · Ponta a ponta de verdade ✅
 - **O quê:** app rodando + webhook da fixture com `curl` + job enviando ao **Test Events** real.
 - **Aceite:** o evento aparece no Test Events; a linha fica `SENT`.
 
@@ -150,8 +150,8 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 
 ## Pronto quando
 - [x] `./mvnw test` passa com J1 a J6;
-- [ ] PIT inclui `MetaEventMapper` e a classificação de erro do `MetaClient`;
-- [ ] J7 feito com o Test Events real;
+- [x] PIT inclui `MetaEventMapper` e a classificação de erro do `MetaClient`;
+- [x] J7 feito com o Test Events real (30/11/2026);
 - [ ] E1 e E2 fechadas e registradas.
 - [x] Runbook de reenvio testado (J6.5).
 - [ ] Canário rodando contra o Test Events real (J8).

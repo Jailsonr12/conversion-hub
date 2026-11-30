@@ -284,3 +284,24 @@ Envio manual com `curl` para `POST /v26.0/{dataset_id}/events`, token no header
 - **Classificação do J3:** `code 190` → credencial; `is_transient:true`, 5xx, 429 ou timeout → transitório; `is_transient:false` → erro do evento.
 - O `fbtrace_id` vem em toda resposta: guardar no `last_error` ajuda o suporte da Meta.
 
+## Resultado do J7 (30/11/2026): ponta a ponta no Test Events
+
+App rodando (`spring-boot:run`) + webhook da fixture com `curl` + job real.
+Dataset de teste `1818879839377067`.
+
+| Passo | Resultado |
+|---|---|
+| `POST /webhooks/hotmart` | HTTP 200, linha `PENDING` |
+| Job (1ª rodada) | `enviados=1`; linha `SENT`, 1 tentativa |
+| Test Events | **Compra · Processado · Servidor**, `event_id` `hotmart:HPJ7C1796082284:purchase` |
+| Parâmetros na Meta | `value` 1500, `currency` BRL, fonte `website` |
+| Chaves de usuário | País, Cidade, Email, Nome, Sobrenome, Telefone, Estado, Código postal (8) |
+| Log do app | Sem token (busca pelo prefixo: 0 ocorrências) |
+
+**Achados:**
+- **O código de teste muda** (`TEST38106` → `TEST81302`). Com o código velho a Meta
+  responde **200** e conta `events_received`, mas o evento **não aparece** na aba.
+  Ou seja: o 200 sozinho não prova que o evento chegou onde a gente olha. Vale para o J8.
+- A fixture tem `approved_date` de 2017. Para teste real, troque pela data de hoje,
+  senão o job marca `EXPIRED` sem chamar a Meta (E3 funcionando).
+
