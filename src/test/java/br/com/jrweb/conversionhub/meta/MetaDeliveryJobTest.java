@@ -59,6 +59,9 @@ class MetaDeliveryJobTest {
 	/** Corpos recebidos pela Meta falsa, em ordem. */
 	static final List<String> REQUESTS = new CopyOnWriteArrayList<>();
 
+	/** Header Authorization de cada pedido, para provar que o token saiu de verdade. */
+	static final List<String> AUTH_HEADERS = new CopyOnWriteArrayList<>();
+
 	static volatile Function<String, Answer> answer = body -> OK;
 
 	@DynamicPropertySource
@@ -82,6 +85,7 @@ class MetaDeliveryJobTest {
 	void reset() {
 		jdbc.update("DELETE FROM inbound_event");
 		REQUESTS.clear();
+		AUTH_HEADERS.clear();
 		answer = body -> OK;
 	}
 
@@ -227,11 +231,60 @@ class MetaDeliveryJobTest {
 		assertThat(MetaDeliveryJob.backoff(4)).isEqualTo(Duration.ofHours(12));
 	}
 
+	/**
+	 * J6: passa por todos os caminhos do job (SENT, retry, FAILED por esgotar,
+	 * FAILED por erro do evento, lote dividido, credencial, EXPIRED) e confere
+	 * que o log não tem token, hash nem payload. Como o T7, para o envio.
+	 */
+	@Test
+	void nenhumCaminhoDoJobLogaTokenHashOuPayload(CapturedOutput output) {
+		String hash = "f1e2d3c4b5a6f1e2d3c4b5a6f1e2d3c4b5a6f1e2d3c4b5a6f1e2d3c4b5a6f1e2";
+		String payload = "{\"source\":{},\"user_data\":{\"em\":\"" + hash + "\",\"ph\":\"" + hash
+				+ "\"},\"custom_data\":{\"value\":1500,\"currency\":\"BRL\"}}";
+
+		// Rodada 1: OK, 500 (retry), 500 na última tentativa (FAILED) e um ruim no lote (E12).
+		answer = body -> body.contains("RUIM") ? EVENT_ERROR : body.contains("CAI") ? SERVER_ERROR : OK;
+		insert("OK1", "PENDING", 0, Instant.now().minus(Duration.ofHours(1)), payload);
+		insert("CAI_RETRY", "PENDING", 0, Instant.now().minus(Duration.ofHours(1)), payload);
+		insert("CAI_FIM", "PENDING", 5, Instant.now().minus(Duration.ofHours(1)), payload);
+		insert("RUIM", "PENDING", 0, Instant.now().minus(Duration.ofHours(1)), payload);
+		insert("VELHO", "PENDING", 0, Instant.now().minus(Duration.ofDays(7)), payload);
+		RunSummary first = job.runOnce();
+
+		// Rodada 2: token recusado.
+		answer = body -> BAD_TOKEN;
+		insert("TOKEN", "PENDING", 0, Instant.now().minus(Duration.ofHours(1)), payload);
+		RunSummary second = job.runOnce();
+
+		// Os caminhos aconteceram mesmo...
+		assertThat(first).isEqualTo(new RunSummary(1, 1, 2, 1, false));
+		assertThat(second.credentialError()).isTrue();
+		assertThat(AUTH_HEADERS).isNotEmpty().allMatch("Bearer TOKEN_DE_TESTE"::equals);
+		assertThat(REQUESTS).anyMatch(body -> body.contains(hash));
+		String log = output.getAll();
+		assertThat(log)
+				.contains("viraram EXPIRED")
+				.contains("hotmart:CAI_FIM:purchase")
+				.contains("hotmart:RUIM:purchase")
+				.contains("recusou o token")
+				.contains("enviados=1, retry=1, failed=2, expirados=1");
+		// ...e nenhum deles levou segredo, hash ou pedaço do corpo enviado.
+		for (String forbidden : List.of("TOKEN_DE_TESTE", "Bearer", hash, "user_data", "custom_data",
+				"\"em\"", "\"data\"")) {
+			assertThat(log).as("o log não pode conter \"%s\"", forbidden).doesNotContain(forbidden);
+		}
+	}
+
 	private long pending(String key, int attempts) {
 		return insert(key, "PENDING", attempts, Instant.now().minus(Duration.ofHours(1)));
 	}
 
 	private long insert(String key, String status, int attempts, Instant eventTime) {
+		return insert(key, status, attempts, eventTime,
+				"{\"source\":{},\"user_data\":{\"em\":\"hash-do-email\"},\"custom_data\":{\"value\":1500,\"currency\":\"BRL\"}}");
+	}
+
+	private long insert(String key, String status, int attempts, Instant eventTime, String payload) {
 		return jdbc.queryForObject("""
 				INSERT INTO inbound_event
 				    (source, source_event_key, event_name, event_time, external_event_id, payload, status,
@@ -239,8 +292,7 @@ class MetaDeliveryJobTest {
 				VALUES ('HOTMART', ?, 'Purchase', ?, ?, ?::jsonb, ?, ?, now() - interval '1 minute')
 				RETURNING id
 				""", Long.class, key + ":PURCHASE_APPROVED", Timestamp.from(eventTime), "hotmart:" + key + ":purchase",
-				"{\"source\":{},\"user_data\":{\"em\":\"hash-do-email\"},\"custom_data\":{\"value\":1500,\"currency\":\"BRL\"}}",
-				status, attempts);
+				payload, status, attempts);
 	}
 
 	private String status(long id) {
@@ -258,6 +310,7 @@ class MetaDeliveryJobTest {
 			server.createContext("/", exchange -> {
 				String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
 				REQUESTS.add(body);
+				AUTH_HEADERS.add(exchange.getRequestHeaders().getFirst("Authorization"));
 				Answer a = answer.apply(body);
 				byte[] bytes = a.body().getBytes(StandardCharsets.UTF_8);
 				exchange.sendResponseHeaders(a.status(), bytes.length);

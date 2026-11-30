@@ -122,7 +122,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
 | Token inválido | continua `PENDING`, `attempts = 0`, log `ERROR` |
 | `event_time` com 6 dias e 1 h | `EXPIRED`, sem chamar a Meta |
 
-### J6 · Log sem segredo
+### J6 · Log sem segredo ✅
 - **O quê:** igual ao T7, para o job: contagens e chaves, nunca token, `user_data` ou payload.
 - **Aceite:** teste com `OutputCaptureExtension` passando por todos os caminhos do J5.
 
@@ -149,7 +149,7 @@ Ordem por dependência: fato real → config → lógica pura → HTTP → banco
   - sem `META_TEST_EVENT_CODE` configurado, o canário não roda e avisa uma vez na subida (nunca manda venda fictícia para o pixel real).
 
 ## Pronto quando
-- [ ] `./mvnw test` passa com J1 a J6;
+- [x] `./mvnw test` passa com J1 a J6;
 - [ ] PIT inclui `MetaEventMapper` e a classificação de erro do `MetaClient`;
 - [ ] J7 feito com o Test Events real;
 - [ ] E1 e E2 fechadas e registradas.
