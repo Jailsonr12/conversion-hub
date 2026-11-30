@@ -129,6 +129,29 @@ public class DeliveryRepository {
 				""", cutoff(maxAge));
 	}
 
+	/**
+	 * E11, para o health: quantos {@code FAILED} esperam investigação e quantos
+	 * {@code PENDING} deviam ter saído há mais de {@code overdueAfter}. Um
+	 * {@code PENDING} atrasado é sinal de job parado ou token recusado.
+	 */
+	public Backlog backlog(Duration overdueAfter) {
+		return jdbc.queryForObject("""
+				SELECT count(*) FILTER (WHERE status = 'FAILED') AS failed,
+				       count(*) FILTER (WHERE status = 'PENDING' AND next_attempt_at <= ?) AS overdue
+				FROM inbound_event
+				WHERE status IN ('FAILED', 'PENDING')
+				""", (rs, row) -> new Backlog(rs.getInt("failed"), rs.getInt("overdue")), cutoff(overdueAfter));
+	}
+
+	/** O que o {@link #backlog(Duration)} achou. */
+	public record Backlog(int failed, int overduePending) {
+
+		public boolean healthy() {
+			return failed == 0 && overduePending == 0;
+		}
+
+	}
+
 	private void update(String sql, Object... args) {
 		int rows = jdbc.update(sql, args);
 		if (rows != 1) {

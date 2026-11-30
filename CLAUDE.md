@@ -28,6 +28,7 @@ SHA-256 e envia para Meta Conversions API e Google Ads. Log em PostgreSQL + retr
 - `DeliveryRepository` (J4): `claimDue` (`FOR UPDATE SKIP LOCKED`, exige transação aberta, ignora `event_time` velho), `markSent/Retry/Failed` (só em linha `PENDING`; senão lança exceção), `expireOverdue` (PENDING/FAILED velhos → EXPIRED), `requeueFailed` (runbook). `ClaimedEvent` ganhou `attempts`.
 - `MetaDeliveryJob` + `MetaDeliveryScheduler` (J5): a cada 60s (`hub.meta.job.delay`), expira o velho, pega até 50, manda, marca; lote recusado por erro de evento → um por um (E12); backoff 1m/5m/30m/2h/12h e depois FAILED; credencial → fica PENDING sem gastar tentativa. **Desligado nos testes** (`hub.meta.job.enabled=false` em `src/test/resources/config/`; vale também para o run App). `MetaDeliveryJobTest` roda ponta a ponta com Meta falsa.
 - Log do job (J6): `nenhumCaminhoDoJobLogaTokenHashOuPayload` no `MetaDeliveryJobTest` passa por todos os caminhos do J5 e confere que o log não tem token, hash nem corpo enviado. Testado com vazamento de propósito: ele pega.
+- Health e runbook (J6.5): `MetaDeliveryHealthIndicator` deixa `/actuator/health` em `DOWN` (503) com `FAILED` ou `PENDING` atrasado há mais de 1 h. De fora, só `status` (`show-details=never`). `docs/runbook-reenvio.md`: listar → ler `last_error` → corrigir → reenviar → conferir; os blocos SQL dele rodam no `MetaDeliveryJobTest`.
 - **Conta Meta do dev restrita desde 2021** (sem contestação): ele não gera token. **J0 feito** com o portfólio de uma parceira: dataset de teste `1818879839377067`. Token em `~/.config/conversion-hub/meta.env` (fora do repo, `chmod 600`; carregar com `set -a; . ~/.config/conversion-hub/meta.env; set +a`, nunca imprimir). O código de teste muda: pegar na aba Eventos de teste.
 - Run configs Maven em `.run/`: **App** (`spring-boot:test-run`, sobe o Postgres sozinho) e **Testes**.
 
@@ -49,7 +50,7 @@ e webhook. Leia antes de mexer em webhook ou na CAPI.
 `docs/backlog.md`: ideias decididas para depois do MVP (B1: reprocessar com JSON cifrado por 7 dias).
 
 ## Próximo passo
-Plano do job em `docs/plano-job-capi.md`. J0 a J6 feitos. Próximo: **J6.5** (health DOWN com FAILED + runbook de reenvio).
+Plano do job em `docs/plano-job-capi.md`. J0 a J6.5 feitos. Próximo: **J7** (ponta a ponta com o Test Events real) e **J8** (canário diário).
 E1 fechada: `website` (J0). Classificação de erro do J3 já tem as respostas reais em `estudo-integracoes.md`.
 Atenção à **E2**: se o cliente já usa a CAPI nativa da Hotmart, a venda conta 2 vezes.
 
